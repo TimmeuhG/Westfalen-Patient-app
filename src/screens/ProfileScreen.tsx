@@ -24,6 +24,8 @@ import {
   validateRequired,
 } from '../data/validation';
 import { DemoPanel } from './DemoPanel';
+import { demoSession } from '../components/Session';
+import { useNavigate } from 'react-router-dom';
 import { DeathReportLink } from './ContactScreen';
 import { InstallHint } from '../components/InstallHint';
 
@@ -32,6 +34,7 @@ export function ProfileScreen() {
   const changes = useAsync((s) => s.patient.listChangeRequests());
   const [editing, setEditing] = useState<ChangeField | null>(null);
   const [done, setDone] = useState<ChangeRequest | null>(null);
+  const navigate = useNavigate();
 
   const pending = (f: ChangeField) => changes.data?.find((c) => c.field === f && c.status === 'in_behandeling');
   const p = patient.data;
@@ -148,6 +151,18 @@ export function ProfileScreen() {
 
       <InstallHint />
       <DeathReportLink />
+
+      <button
+        type="button"
+        className="btn btn-secondary btn-block"
+        onClick={() => {
+          demoSession.end();
+          navigate('/inloggen', { replace: true });
+        }}
+      >
+        <Icon name="logout" />
+        Uitloggen
+      </button>
 
       <DemoPanel />
     </div>
