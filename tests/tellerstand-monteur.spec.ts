@@ -168,7 +168,7 @@ test('geen monteursbezoek gepland', async ({ page }) => {
 
 test('apparatuur en accessoires tonen een afbeelding', async ({ page }) => {
   await page.goto('/#/apparatuur');
-  for (const alt of ['Stationaire zuurstofconcentrator met display', 'Mobiele zuurstofconcentrator in een draagtas']) {
+  for (const alt of ['Stationaire zuurstofconcentrator met display', 'Patiënt met de Inogen Rove 6 onderweg']) {
     const img = page.getByRole('img', { name: alt });
     await expect(img).toBeVisible();
     expect(await img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);

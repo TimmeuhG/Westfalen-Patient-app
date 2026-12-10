@@ -1092,7 +1092,7 @@ input[type='checkbox'] {
   flex: none;
   background: #f4f5f7;
   border: 1px solid var(--grey-200);
-  object-fit: contain;
+  object-fit: cover;
 }
 .product-img-sm {
   width: 64px;

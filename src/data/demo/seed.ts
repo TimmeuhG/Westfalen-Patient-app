@@ -31,7 +31,7 @@ export interface DemoState {
   counter: number;
 }
 
-export const DEMO_STATE_VERSION = 3;
+export const DEMO_STATE_VERSION = 4;
 
 function isoDate(offsetDays: number, from = new Date()): string {
   const d = new Date(from);
@@ -116,7 +116,12 @@ export function createDemoState(scenario: DemoScenario = 'standaard'): DemoState
       serialNumber: 'DEMO-POR-883072',
       kind: 'mobiel',
       summary: 'Draagbaar apparaat voor onderweg. Werkt op een oplaadbare accu en geeft zuurstof bij elke inademing.',
-      image: { src: 'img/apparatuur/mobiele-concentrator.svg', alt: 'Mobiele zuurstofconcentrator in een draagtas' },
+      // Foto van westfalenmedical.nl, gebruikt met toestemming van Westfalen Medical.
+      image: {
+        src: 'https://westfalenmedical.com/wp-content/uploads/2025/09/InogenRove6-1024x1024.jpg',
+        alt: 'Patiënt met de Inogen Rove 6 onderweg',
+        fallbackSrc: 'img/apparatuur/mobiele-concentrator.svg',
+      },
       nextMaintenanceDate: null,
     },
   ];

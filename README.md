@@ -115,7 +115,7 @@ Aandachtspunten voor productie: authenticatie (bijv. DigiD of eigen inlog), AVG/
 
 ## Afbeeldingen van apparatuur
 
-De illustraties in `public/img/apparatuur/` zijn eigen, rechtenvrije SVG-tekeningen. Productfoto's van westfalenmedical.nl of fabrikanten zijn bewust niet overgenomen vanwege beeldrechten. Vervangen kan zonder codewijziging: zet een foto met dezelfde bestandsnaam in die map, of geef in `src/data/demo/seed.ts` (later: de productcatalogus) een ander `image.src` op. Dat mag ook een volledige URL zijn.
+De mobiele concentrator (Inogen Rove 6) gebruikt de foto van westfalenmedical.nl, met toestemming van Westfalen Medical. Laadt die foto niet, dan valt de app terug op de illustratie (`fallbackSrc`). Voor de overige producten staat op westfalenmedical.nl geen productfoto; daarvoor gebruikt de app eigen SVG-illustraties in `public/img/apparatuur/`. Vervangen kan zonder codewijziging: zet een foto met dezelfde bestandsnaam in die map, of geef in `src/data/demo/seed.ts` (later: de productcatalogus) een ander `image.src` op. Dat mag ook een volledige URL zijn.
 
 ## Toegankelijkheid en ontwerp
 
