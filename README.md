@@ -136,6 +136,17 @@ Huisstijl afgeleid van westfalenmedical.nl (december 2026): Westfalen-rood `#DA0
 - Vaste navigatie onderaan op mobiel en tablet, zijbalk op desktop.
 - Eenvoudig Nederlands met u-vorm.
 
+## Visuele poetsronde (voor / na)
+
+- Startscherm: vier gelijke tegels met korte uitleg in plaats van twee grote rode blokken.
+- Afspraakkaarten met een kalenderblok (dag, datum, maand), "Over 5 dagen" groot in beeld en het tijdvak in een eigen vak.
+- Rustiger kaarten (zachte schaduw, ronde hoeken), apparaatfoto boven de tekst op de telefoon, tabblad "Apparatuur" op één regel.
+
+| | Start | Afspraken | Apparatuur |
+|---|---|---|---|
+| Voor | ![](docs/screenshots/polish-voor-start.png) | ![](docs/screenshots/polish-voor-afspraken.png) | ![](docs/screenshots/polish-voor-apparatuur.png) |
+| Na | ![](docs/screenshots/polish-na-start.png) | ![](docs/screenshots/polish-na-afspraken.png) | ![](docs/screenshots/polish-na-apparatuur.png) |
+
 ## Service-verbeteringen
 
 Toegevoegd na een vergelijking met de apps van andere zuurstofleveranciers:

@@ -26,7 +26,15 @@ function Face({ rating, size = 56 }: { rating: VisitRating; size?: number }) {
 }
 
 /** "Hoe was het bezoek?" met drie grote smileys. Eén tik kiest, een toelichting is niet verplicht. */
-export function VisitFeedback({ visit, onDone }: { visit: Appointment; onDone?: () => void }) {
+export function VisitFeedback({
+  visit,
+  onDone,
+  subtitle,
+}: {
+  visit: Appointment;
+  onDone?: () => void;
+  subtitle?: string;
+}) {
   const { service, refresh } = useData();
   const [rating, setRating] = useState<VisitRating | null>(null);
   const [comment, setComment] = useState('');
@@ -73,6 +81,7 @@ export function VisitFeedback({ visit, onDone }: { visit: Appointment; onDone?: 
       <h2 id={headingId} className="h3">
         Hoe was het bezoek?
       </h2>
+      {subtitle && <p className="subtle feedback-sub">{subtitle}</p>}
       <div className="feedback-options" role="group" aria-label="Kies wat u van het bezoek vond">
         {options.map((o) => (
           <button

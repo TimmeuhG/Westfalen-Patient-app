@@ -23,7 +23,7 @@ test('1. afspraak bekijken', async ({ page }) => {
   await expect(delivery).toContainText('Tussen 08.00 en 12.00 uur');
 
   // Vaste navigatie onderaan met vier items
-  for (const label of ['Start', 'Afspraken', 'Mijn apparatuur', 'Profiel'])
+  for (const label of ['Start', 'Afspraken', 'Apparatuur', 'Profiel'])
     await expect(nav(page).getByRole('link', { name: label })).toBeVisible();
 
   await nav(page).getByRole('link', { name: 'Afspraken' }).click();
@@ -137,7 +137,7 @@ test('lege schermen en storingsmeldingen', async ({ page }) => {
 
   await nav(page).getByRole('link', { name: 'Start' }).click();
   await expect(page.getByText('Er is nog geen monteursbezoek gepland')).toBeVisible();
-  await nav(page).getByRole('link', { name: 'Mijn apparatuur' }).click();
+  await nav(page).getByRole('link', { name: 'Apparatuur' }).click();
   await expect(page.getByText('Er zijn geen apparaten aan u gekoppeld')).toBeVisible();
 
   await nav(page).getByRole('link', { name: 'Profiel' }).click();
