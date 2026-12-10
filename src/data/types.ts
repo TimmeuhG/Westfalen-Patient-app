@@ -62,6 +62,8 @@ export function appointmentCategory(type: AppointmentType): AppointmentCategory 
 export interface ImageRef {
   src: string;
   alt: string;
+  /** Wordt getoond als src niet laadt (bijv. externe foto offline) */
+  fallbackSrc?: string;
 }
 
 export interface Device {
