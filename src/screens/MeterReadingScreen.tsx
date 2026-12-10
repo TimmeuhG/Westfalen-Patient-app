@@ -1,6 +1,7 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Icon } from '../components/Icon';
+import { Steps } from '../components/Steps';
 import {
   CallButton,
   describedBy,
@@ -168,6 +169,10 @@ function MeterFlow({ device, multiple }: { device: Device; multiple: boolean }) 
   return (
     <div className="stack">
       <PageHeader title="Tellerstand doorgeven" back={multiple ? '/tellerstand' : '/'} intro={INTRO} />
+      <Steps
+        current={step === 'done' ? 3 : step === 'summary' ? 2 : 1}
+        labels={['Invullen', 'Controleren', 'Verstuurd']}
+      />
 
       <section className="card card-flat device-summary" aria-label="Gekozen apparaat">
         <div className="device-line-img">

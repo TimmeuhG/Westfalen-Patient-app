@@ -179,3 +179,23 @@ test('apparatuur en accessoires tonen een afbeelding', async ({ page }) => {
   await expect(img).toBeVisible();
   expect(await img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
 });
+
+test('tekstgrootte kan groter en blijft bewaard', async ({ page }) => {
+  const size = () => page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
+  const before = await size();
+  await page.getByRole('button', { name: /^Tekstgrootte normaal/ }).click();
+  await expect(page.getByRole('button', { name: /^Tekstgrootte groot/ })).toBeVisible();
+  expect(await size()).toBeGreaterThan(before);
+  await page.reload();
+  await expect(page.getByRole('button', { name: /^Tekstgrootte groot/ })).toBeVisible();
+});
+
+test('stappenbalk laat zien waar de patiënt is', async ({ page }) => {
+  await page.goto('/#/apparatuur/dev-con-01/tellerstand');
+  await expect(page.getByText('Stap 1 van 3: Invullen')).toBeVisible();
+  await page.getByLabel('Huidige tellerstand').fill('12600');
+  await page.getByRole('button', { name: 'Verder' }).click();
+  await expect(page.getByText('Stap 2 van 3: Controleren')).toBeVisible();
+  await page.getByRole('button', { name: 'Tellerstand versturen' }).click();
+  await expect(page.getByText('Stap 3 van 3: Verstuurd')).toBeVisible();
+});
