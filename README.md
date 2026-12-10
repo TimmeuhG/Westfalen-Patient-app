@@ -1,3 +1,112 @@
-# Westfalen Patient App
+# Westfalen Medical – patiëntenapp (prototype)
 
-Patiëntenapp voor thuiszuurstofpatiënten van Westfalen Medical.
+Klikbaar en functioneel prototype van een Nederlandstalige webapp voor patiënten met zuurstoftherapie thuis.
+Mobiel eerst, werkt ook op tablet en desktop. **Bevat uitsluitend fictieve gegevens.**
+
+## Demo lokaal starten
+
+Vereist: Node.js 20 of hoger.
+
+```bash
+npm install
+npm run dev
+```
+
+Open daarna <http://localhost:5173>. Op een telefoon in hetzelfde netwerk: gebruik het `Network`-adres dat Vite toont.
+
+Productiebuild (statische bestanden in `dist/`, te hosten op elke webserver):
+
+```bash
+npm run build
+npm run preview
+```
+
+### Demo-instellingen
+
+Onder **Profiel → Demo-instellingen** staan knoppen om tijdens een demonstratie te laten zien:
+
+- **Verwerk openstaande wijzigingen (backoffice)**: zet profielwijzigingen op ‘Verwerkt’ en accessoireaanvragen op ‘In behandeling’.
+- **Simuleer een verbindingsstoring**: alle schermen tonen hun foutmelding met ‘Opnieuw proberen’ en een belknop.
+- **Toon lege situatie**: patiënt zonder afspraken, apparaten en aanvragen (lege schermen).
+- **Demo opnieuw beginnen**: terug naar de beginsituatie.
+
+Alle invoer wordt bewaard in `localStorage` van de browser en blijft dus staan na vernieuwen.
+
+### Telefoonnummer configureren
+
+Kopieer `.env.example` naar `.env.local` en pas aan:
+
+```
+VITE_CONTACT_PHONE_DISPLAY=0800 123 45 67
+VITE_CONTACT_PHONE_TEL=+31800123456
+VITE_CONTACT_HOURS=Maandag t/m vrijdag van 8.00 tot 17.00 uur.
+```
+
+## Testen
+
+End-to-end tests met Playwright (mobiel formaat Pixel 7, plus layoutcontrole op tablet en desktop):
+
+```bash
+npm run test:e2e:install   # eenmalig: Chromium downloaden
+npm run test:e2e
+```
+
+De tests in `tests/kernflows.spec.ts` controleren of een patiënt zelfstandig:
+
+1. een afspraak kan bekijken (incl. ‘Het tijdvak is nog niet bekend’ en tijdstip van afgeronde afspraak);
+2. een tellerstand kan versturen (foutmelding bij ongeldige invoer, controlevraag bij lagere stand, ontvangstbevestiging);
+3. een accessoire kan aanvragen (aantal, adrescontrole, aanvraagnummer, status ‘Aanvraag ontvangen’);
+4. een vraag kan stellen via het contactformulier;
+5. een adreswijziging kan doorgeven (huidig adres blijft zichtbaar tot verwerking);
+
+en dat alles na vernieuwen van de pagina terug te zien is. Daarnaast worden lege schermen en storingsmeldingen getest.
+
+## Opbouw
+
+```
+src/
+  config.ts                 configuratie (telefoonnummer, openingstijden, databron)
+  data/
+    types.ts                domeinmodel: contract tussen schermen en systemen
+    DataService.ts          interface per domein (afspraken, apparatuur, bestellingen, contact, patiënt)
+    DataContext.tsx         levert de service aan de schermen + useAsync-hook
+    demo/seed.ts            fictieve demopatiënt en catalogus
+    demo/DemoDataService.ts demo-implementatie op localStorage
+    validation.ts, format.ts
+  screens/                  één bestand per scherm, praten alleen met DataService
+  components/               layout, navigatie, gedeelde UI-bouwstenen
+tests/                      Playwright-tests
+```
+
+### Koppelen met Westfalen-systemen
+
+De schermen kennen alleen de interface `DataService` (`src/data/DataService.ts`), opgesplitst per domein:
+
+| Domein | Interface | Mogelijke bron |
+|---|---|---|
+| Afspraken | `AppointmentService` | planning / routeplanning |
+| Apparatuur + tellerstanden | `DeviceService` | asset- / servicebeheer |
+| Accessoires + aanvragen | `OrderService` | orderverwerking / ERP |
+| Contactvragen | `ContactService` | klantenservice / CRM |
+| Patiëntgegevens + wijzigingen | `PatientService` | patiëntadministratie / CRM |
+
+Een koppeling maken:
+
+1. Schrijf een klasse die `DataService` implementeert (bijv. `src/data/westfalen/WestfalenDataService.ts`) en de API's aanroept. Per domein mag een andere bron gebruikt worden.
+2. Vertaal API-antwoorden naar de types in `types.ts` en gooi bij fouten een `DataError` met een patiëntvriendelijke tekst.
+3. Kies de implementatie in `createDataService()` in `DataContext.tsx`, bijvoorbeeld op basis van `VITE_DATA_SOURCE`.
+
+Aandachtspunten voor productie: authenticatie (bijv. DigiD of eigen inlog), AVG/NEN 7510 rond medische gegevens, logging, en een echte statusflow voor aanvragen en wijzigingen.
+
+## Toegankelijkheid en ontwerp
+
+- Basisletter 18px, knoppen en invoervelden minimaal 56px hoog, iconen altijd met tekstlabel.
+- Hoog contrast, zichtbare focusrand, ‘Direct naar de inhoud’-link, foutmeldingen gekoppeld aan velden (`aria-describedby`, `aria-invalid`).
+- Vaste navigatie onderaan op mobiel en tablet, zijbalk op desktop.
+- Eenvoudig Nederlands met u-vorm.
+
+## Screenshots (mobiel)
+
+| Start | Afspraken | Tellerstand | Profiel |
+|---|---|---|---|
+| ![](docs/screenshots/1-start.png) | ![](docs/screenshots/2-afspraken.png) | ![](docs/screenshots/4-tellerstand-controle.png) | ![](docs/screenshots/7-profiel.png) |

@@ -1,0 +1,35 @@
+import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { ErrorBoundary } from './components/ErrorBoundary';
+import { Layout } from './components/Layout';
+import { DataProvider } from './data/DataContext';
+import { AccessoriesScreen } from './screens/AccessoriesScreen';
+import { AppointmentsScreen } from './screens/AppointmentsScreen';
+import { ContactScreen } from './screens/ContactScreen';
+import { DevicesScreen } from './screens/DevicesScreen';
+import { HomeScreen } from './screens/HomeScreen';
+import { MeterReadingScreen } from './screens/MeterReadingScreen';
+import { ProfileScreen } from './screens/ProfileScreen';
+
+export function App() {
+  return (
+    <ErrorBoundary>
+      <DataProvider>
+        <HashRouter>
+          <Routes>
+            <Route element={<Layout />}>
+              <Route index element={<HomeScreen />} />
+              <Route path="afspraken" element={<AppointmentsScreen />} />
+              <Route path="apparatuur" element={<DevicesScreen />} />
+              <Route path="apparatuur/:deviceId/tellerstand" element={<MeterReadingScreen />} />
+              <Route path="tellerstand" element={<MeterReadingScreen />} />
+              <Route path="accessoires" element={<AccessoriesScreen />} />
+              <Route path="contact" element={<ContactScreen />} />
+              <Route path="profiel" element={<ProfileScreen />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Route>
+          </Routes>
+        </HashRouter>
+      </DataProvider>
+    </ErrorBoundary>
+  );
+}
