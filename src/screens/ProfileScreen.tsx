@@ -23,6 +23,7 @@ import {
   validateRequired,
 } from '../data/validation';
 import { DemoPanel } from './DemoPanel';
+import { InstallHint } from '../components/InstallHint';
 
 export function ProfileScreen() {
   const patient = useAsync((s) => s.patient.getPatient());
@@ -133,6 +134,8 @@ export function ProfileScreen() {
           </article>
         ))}
       </section>
+
+      <InstallHint />
 
       <DemoPanel />
     </div>

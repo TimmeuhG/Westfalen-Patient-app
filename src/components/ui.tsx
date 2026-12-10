@@ -1,22 +1,17 @@
 import { useEffect, useRef, type ReactNode } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { config } from '../config';
 import { Icon, type IconName } from './Icon';
+import { useTopBar } from './TopBar';
 
 export function PageHeader({ title, intro, back }: { title: string; intro?: ReactNode; back?: string }) {
-  const navigate = useNavigate();
+  useTopBar(title, back);
   const ref = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
-    ref.current?.focus();
+    ref.current?.focus({ preventScroll: true });
   }, [title]);
   return (
     <div className="page-header">
-      {back && (
-        <button type="button" className="back-link" onClick={() => navigate(back)}>
-          <Icon name="chevron-left" />
-          Terug
-        </button>
-      )}
       <h1 ref={ref} tabIndex={-1}>
         {title}
       </h1>

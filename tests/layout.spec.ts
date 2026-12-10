@@ -16,3 +16,30 @@ for (const route of routes) {
     expect(overflow).toBeLessThanOrEqual(0);
   });
 }
+
+test('schakelaar tussen app- en portaalweergave op een groot scherm', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'alleen op desktop');
+  await page.goto('/');
+  const sw = page.getByRole('group', { name: 'Weergave voor de demo' });
+  await expect(sw.getByRole('button', { name: 'App' })).toHaveAttribute('aria-pressed', 'true');
+  const appBox = await page.locator('.app').boundingBox();
+  expect(appBox!.width).toBeLessThan(500);
+
+  await sw.getByRole('button', { name: 'Portaal' }).click();
+  await expect(sw.getByRole('button', { name: 'Portaal' })).toHaveAttribute('aria-pressed', 'true');
+  expect((await page.locator('.app').boundingBox())!.width).toBeGreaterThan(1000);
+
+  await page.reload();
+  await expect(sw.getByRole('button', { name: 'Portaal' })).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('installeerbaar als app (manifest en icoon)', async ({ page, request }, info) => {
+  test.skip(info.project.name !== 'mobiel', 'eenmaal is genoeg');
+  await page.goto('/');
+  const href = await page.locator('link[rel="manifest"]').getAttribute('href');
+  const res = await request.get(`/${href}`);
+  const manifest = await res.json();
+  expect(manifest.display).toBe('standalone');
+  expect(manifest.icons.length).toBeGreaterThanOrEqual(2);
+  expect((await request.get('/icons/icon-512.png')).ok()).toBe(true);
+});
