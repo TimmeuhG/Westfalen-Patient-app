@@ -1,0 +1,167 @@
+/**
+ * Domeinmodel van de patiëntenapp.
+ * Deze types vormen het contract tussen de schermen en de datalaag.
+ * Een toekomstige koppeling met Westfalen-systemen levert data in deze vorm aan.
+ * Datums zijn ISO-8601 strings (datum: 'YYYY-MM-DD', tijdstip: volledige ISO-string).
+ */
+
+export interface Address {
+  street: string; // straat + huisnummer
+  postalCode: string;
+  city: string;
+}
+
+export interface Patient {
+  id: string;
+  firstName: string;
+  lastName: string;
+  address: Address;
+  phone: string;
+  email: string;
+}
+
+/** Leveringen en bezoeken van een servicemedewerker (monteur). */
+export type AppointmentType = 'zuurstoflevering' | 'eerste_controle' | 'jaarcontrole' | 'onderhoud';
+
+export type AppointmentCategory = 'levering' | 'monteursbezoek';
+
+export type AppointmentStatus = 'gepland' | 'gewijzigd' | 'onderweg' | 'afgerond' | 'geannuleerd';
+
+export interface TimeSlot {
+  from: string; // 'HH:mm'
+  to: string; // 'HH:mm'
+}
+
+/**
+ * Planning uit het planningssysteem. Van grof naar fijn:
+ * - alleen expectedMonth bekend → 'Verwacht in december · de datum volgt'
+ * - date bekend, timeSlot niet → 'het tijdvak volgt'
+ * - date + timeSlot → 'verwacht tussen 10.00 en 12.00 uur' (tijdvak = indicatieve aankomsttijd)
+ */
+export interface Appointment {
+  id: string;
+  type: AppointmentType;
+  date: string | null; // 'YYYY-MM-DD', null als de datum nog niet vastligt
+  expectedMonth: string | null; // 'YYYY-MM', verwachte periode als de datum nog niet vastligt
+  timeSlot: TimeSlot | null; // null = tijdvak nog niet bekend
+  status: AppointmentStatus;
+  completedAt: string | null; // ISO tijdstip, alleen bij 'afgerond'
+  description?: string;
+  deviceId?: string;
+  visitAddress: Address | null;
+  /** Vorige planning als de afspraak is verplaatst (status 'gewijzigd') */
+  previous?: { date: string | null; timeSlot: TimeSlot | null } | null;
+  cancellationNote?: string | null;
+}
+
+export function appointmentCategory(type: AppointmentType): AppointmentCategory {
+  return type === 'zuurstoflevering' ? 'levering' : 'monteursbezoek';
+}
+
+export interface Device {
+  id: string;
+  name: string;
+  model: string;
+  serialNumber: string;
+  nextMaintenanceDate: string | null; // 'YYYY-MM-DD' of null als onbekend
+}
+
+export interface MeterReading {
+  id: string;
+  deviceId: string;
+  hours: number; // mag decimalen bevatten (bijv. 12480,5)
+  readingDate: string; // 'YYYY-MM-DD' waarop de patiënt de stand afla
+  submittedAt: string; // ISO tijdstip van ontvangst
+  reference: string;
+  confirmedLower: boolean; // patiënt bevestigde een lagere stand dan de vorige
+}
+
+export interface Accessory {
+  id: string;
+  name: string;
+  description: string;
+  deviceIds: string[]; // apparaten waar dit accessoire bij past
+  maxQuantity: number;
+  unit: string; // bv. 'stuk', 'set'
+}
+
+export type AccessoryRequestStatus = 'aanvraag_ontvangen' | 'in_behandeling' | 'verzonden' | 'geleverd' | 'afgewezen';
+
+export interface AccessoryRequestItem {
+  accessoryId: string;
+  name: string;
+  quantity: number;
+}
+
+export interface AccessoryRequest {
+  id: string;
+  requestNumber: string;
+  deviceId: string;
+  items: AccessoryRequestItem[];
+  deliveryAddress: Address;
+  status: AccessoryRequestStatus;
+  createdAt: string;
+}
+
+export type ContactSubject = 'levering' | 'apparatuur' | 'onderhoud' | 'accessoires' | 'overig';
+
+export interface ContactQuestion {
+  id: string;
+  reference: string;
+  subject: ContactSubject;
+  message: string;
+  createdAt: string;
+  status: 'ontvangen' | 'beantwoord';
+}
+
+export type ChangeField = 'address' | 'phone' | 'email';
+
+export type ChangeRequestStatus = 'in_behandeling' | 'verwerkt';
+
+export interface ChangeRequest {
+  id: string;
+  field: ChangeField;
+  oldValue: string;
+  newValue: string; // voor adres: geformatteerde string
+  newAddress?: Address;
+  status: ChangeRequestStatus;
+  createdAt: string;
+  processedAt: string | null;
+}
+
+/* ---------- Invoer voor schrijfacties ---------- */
+
+export interface NewMeterReading {
+  deviceId: string;
+  hours: number;
+  readingDate: string;
+  confirmedLower: boolean;
+  /** Unieke sleutel per inzending: dezelfde sleutel twee keer = één registratie (voorkomt dubbel versturen) */
+  idempotencyKey: string;
+}
+
+export interface NewAccessoryRequest {
+  deviceId: string;
+  items: { accessoryId: string; quantity: number }[];
+}
+
+export interface NewContactQuestion {
+  subject: ContactSubject;
+  message: string;
+}
+
+export type NewChangeRequest =
+  | { field: 'address'; address: Address }
+  | { field: 'phone'; value: string }
+  | { field: 'email'; value: string };
+
+/** Fout die de datalaag gooit; message is altijd geschikt om aan de patiënt te tonen. */
+export class DataError extends Error {
+  constructor(
+    message: string,
+    public readonly code: 'network' | 'validation' | 'not_found' | 'conflict' = 'network',
+  ) {
+    super(message);
+    this.name = 'DataError';
+  }
+}
