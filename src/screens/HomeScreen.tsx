@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { AppointmentCard, isUpcoming, isVisit, VisitCard } from '../components/AppointmentCard';
 import { Icon } from '../components/Icon';
 import { VisitFeedback } from '../components/VisitFeedback';
-import { appointmentTypeLabel, daysFromToday, formatDate } from '../data/format';
+import { appointmentTypeLabel, daysFromToday, formatDayMonth } from '../data/format';
 import { CallButton, EmptyState, ErrorState, Loading } from '../components/ui';
 import { useAsync } from '../data/DataContext';
 
@@ -40,31 +40,37 @@ export function HomeScreen() {
         <p className="intro">Wat kunnen wij vandaag voor u doen?</p>
       </div>
 
-      <nav aria-label="Snel naar" className="primary-actions">
-        <Link to="/tellerstand" className="primary-action">
-          <Icon name="meter" size={34} />
-          <span>Tellerstand doorgeven</span>
-          <Icon name="arrow-right" className="primary-action-arrow" />
+      <nav aria-label="Snel naar" className="tile-grid">
+        <Link to="/tellerstand" className="tile tile-main">
+          <span className="tile-icon" aria-hidden="true">
+            <Icon name="meter" size={30} />
+          </span>
+          <span className="tile-label">Tellerstand doorgeven</span>
+          <span className="tile-hint">Voor uw stroomkosten</span>
         </Link>
-        <Link to={nextVisit ? `/afspraken/${nextVisit.id}` : '/afspraken'} className="primary-action">
-          <Icon name="tool" size={34} />
-          <span>Mijn monteursbezoek</span>
-          <Icon name="arrow-right" className="primary-action-arrow" />
+        <Link to={nextVisit ? `/afspraken/${nextVisit.id}` : '/afspraken'} className="tile tile-main">
+          <span className="tile-icon" aria-hidden="true">
+            <Icon name="tool" size={30} />
+          </span>
+          <span className="tile-label">Mijn monteursbezoek</span>
+          <span className="tile-hint">
+            {nextVisit?.date ? formatDayMonth(nextVisit.date) : 'Wanneer komt de monteur?'}
+          </span>
         </Link>
-        <div className="secondary-actions">
-          <Link to="/accessoires" className="secondary-action">
-            <span className="secondary-icon">
-              <Icon name="box" size={32} />
-            </span>
-            <span>Accessoires bestellen</span>
-          </Link>
-          <Link to="/contact" className="secondary-action">
-            <span className="secondary-icon">
-              <Icon name="phone" size={32} />
-            </span>
-            <span>Contact</span>
-          </Link>
-        </div>
+        <Link to="/accessoires" className="tile">
+          <span className="tile-icon" aria-hidden="true">
+            <Icon name="box" size={30} />
+          </span>
+          <span className="tile-label">Accessoires bestellen</span>
+          <span className="tile-hint">Neusbril, slang en meer</span>
+        </Link>
+        <Link to="/contact" className="tile">
+          <span className="tile-icon" aria-hidden="true">
+            <Icon name="phone" size={30} />
+          </span>
+          <span className="tile-label">Contact</span>
+          <span className="tile-hint">Bellen of een vraag stellen</span>
+        </Link>
       </nav>
 
       <section aria-labelledby="visit-heading" className="stack-sm">
@@ -83,12 +89,12 @@ export function HomeScreen() {
       </section>
 
       {feedbackVisit && (
-        <div className="stack-sm">
-          <p className="subtle feedback-context">
-            De monteur kwam op {formatDate(feedbackVisit.date!)} voor uw {appointmentTypeLabel[feedbackVisit.type].toLowerCase()}.
-          </p>
-          <VisitFeedback key={feedbackVisit.id} visit={feedbackVisit} onDone={() => setThankedId(feedbackVisit.id)} />
-        </div>
+        <VisitFeedback
+          key={feedbackVisit.id}
+          visit={feedbackVisit}
+          onDone={() => setThankedId(feedbackVisit.id)}
+          subtitle={`De monteur kwam op ${formatDayMonth(feedbackVisit.date!).toLowerCase()} voor uw ${appointmentTypeLabel[feedbackVisit.type].toLowerCase()}.`}
+        />
       )}
 
       {appts.data && !appts.error && (

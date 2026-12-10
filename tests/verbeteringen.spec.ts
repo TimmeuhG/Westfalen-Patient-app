@@ -63,7 +63,7 @@ test('hoe was het bezoek: smiley kiezen op het startscherm en bedankt', async ({
 });
 
 test('uitleg per apparaat', async ({ page }) => {
-  await nav(page).getByRole('link', { name: 'Mijn apparatuur' }).click();
+  await nav(page).getByRole('link', { name: 'Apparatuur' }).click();
   await page.getByText('Uitleg bij dit apparaat').first().click();
   await expect(page.getByRole('heading', { name: 'Een goede plek' })).toBeVisible();
   await page.getByText('Uitleg bij dit apparaat').nth(1).click();

@@ -1799,3 +1799,379 @@ textarea {
 .tips-list p {
   margin: 0;
 }
+
+/* =========================================================
+   Polish-laag: rustiger, meer app-gevoel, zelfde huisstijl
+   ========================================================= */
+
+:root {
+  --radius: 20px;
+  --line: #e6e8ec;
+  --card-shadow: 0 1px 2px rgb(16 24 40 / 4%), 0 6px 18px rgb(16 24 40 / 5%);
+}
+.app-main {
+  background: #f4f5f7;
+}
+h1 {
+  font-size: 1.75rem;
+  letter-spacing: -0.01em;
+}
+h2 {
+  font-size: 1.25rem;
+}
+.page-header .intro,
+.home-header .intro {
+  color: var(--grey-600);
+  font-size: 1rem;
+}
+.stack {
+  gap: 24px;
+}
+.card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--card-shadow);
+}
+.card-highlight {
+  border-left-width: 1px;
+  box-shadow:
+    inset 0 4px 0 var(--brand),
+    var(--card-shadow);
+}
+
+/* ---------- Startscherm: vier gelijke tegels ---------- */
+
+.tile-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-height: 164px;
+  padding: 18px 16px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--card-shadow);
+  color: var(--ink);
+  text-decoration: none;
+  transition:
+    border-color 0.15s,
+    transform 0.1s;
+}
+.tile:hover {
+  border-color: var(--brand);
+}
+.tile:active {
+  transform: scale(0.98);
+}
+.tile:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+.tile-icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 6px;
+  border-radius: 50%;
+  background: var(--brand-50);
+  color: var(--brand);
+}
+.tile-main .tile-icon {
+  background: var(--brand);
+  color: var(--white);
+}
+.tile-label {
+  font-weight: 750;
+  font-size: 1.05rem;
+  line-height: 1.25;
+}
+.tile-hint {
+  margin-top: auto;
+  font-size: 0.9rem;
+  line-height: 1.3;
+  color: var(--grey-600);
+}
+@container (min-width: 640px) {
+  .tile-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+/* ---------- Afspraakkaarten ---------- */
+
+.appt-card,
+.visit-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  padding: 18px;
+  min-height: 0;
+  color: var(--ink);
+  text-decoration: none;
+}
+.appt-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.appt-kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  color: var(--slate);
+}
+.appt-kind h3 {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--slate);
+}
+.appt-kind-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--brand-50);
+  color: var(--brand);
+}
+.is-cancelled .appt-kind-icon {
+  background: var(--surface);
+  color: var(--grey-600);
+}
+.appt-date {
+  display: block;
+  margin: 6px 0 0;
+  font-size: 1.3rem;
+  font-weight: 750;
+  line-height: 1.3;
+  color: var(--ink);
+}
+.appt-date .rel-day {
+  font-weight: 600;
+  color: var(--brand);
+}
+.appt-time {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  color: var(--grey-700);
+}
+.appt-time svg {
+  flex: none;
+  margin-top: 3px;
+  color: var(--grey-600);
+}
+.appt-card .card-note {
+  margin: 4px 0 0;
+  color: var(--grey-600);
+}
+.visit-flag {
+  display: block;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--amber-50);
+  color: var(--amber-800);
+  font-weight: 650;
+}
+.appt-more {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  color: var(--brand);
+  font-weight: 700;
+}
+.visit-card:hover .appt-more {
+  text-decoration: underline;
+}
+
+/* ---------- Apparatuur ---------- */
+
+.device-hero-text h2 {
+  overflow-wrap: anywhere;
+}
+@container (max-width: 480px) {
+  .device-hero {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .device-hero .product-img-lg {
+    width: 100%;
+    height: 180px;
+    object-fit: contain;
+    background: #f7f7f8;
+  }
+}
+
+/* ---------- Kleinere details ---------- */
+
+.badge {
+  border-radius: 999px;
+  font-size: 0.9rem;
+}
+.help-card {
+  background: var(--white);
+}
+.facts dt {
+  color: var(--grey-600);
+}
+.feedback-sub {
+  margin: 4px 0 0;
+}
+.profile-row {
+  flex-wrap: nowrap;
+  align-items: center;
+}
+.profile-row > div {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.profile-row .btn-small {
+  flex: none;
+}
+.device-hero .product-img-lg {
+  border-radius: 16px;
+}
+
+/* ---------- Afspraakkaart met datumblok ---------- */
+
+.appt-main {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+.appt-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+.date-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 78px;
+  min-height: 88px;
+  padding: 8px 4px;
+  border-radius: 16px;
+  background: var(--brand-50);
+  color: var(--brand-dark);
+  text-align: center;
+  line-height: 1.1;
+}
+.date-block-top,
+.date-block-month {
+  font-size: 0.85rem;
+  font-weight: 650;
+  text-transform: lowercase;
+}
+.date-block-day {
+  font-size: 2.1rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.date-block-month-big {
+  font-size: 1.5rem;
+}
+.card-highlight .date-block {
+  background: var(--brand);
+  color: rgb(255 255 255 / 88%);
+}
+.card-highlight .date-block-day {
+  color: var(--white);
+}
+.date-block.is-muted {
+  background: var(--surface);
+  color: var(--grey-600);
+}
+.date-block.is-muted .date-block-day {
+  color: var(--grey-700);
+}
+.appt-kind {
+  gap: 8px;
+  font-size: 0.95rem;
+}
+.appt-kind svg {
+  color: var(--brand);
+}
+.appt-kind h3,
+.appt-kind-label {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--slate);
+}
+.appt-top {
+  margin-bottom: 4px;
+}
+.appt-rel {
+  display: block;
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--brand);
+  line-height: 1.2;
+}
+.appt-main .appt-date {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 650;
+}
+.appt-rel + .appt-date {
+  font-weight: 500;
+  color: var(--grey-700);
+}
+.appt-slot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 0 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #f4f6f9;
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--ink);
+}
+.appt-slot svg {
+  flex: none;
+  color: var(--brand);
+}
+.appt-slot.is-pending {
+  font-weight: 500;
+  color: var(--grey-700);
+}
+.appt-slot.is-pending svg {
+  color: var(--grey-600);
+}
+.appt-slot.strike {
+  text-decoration: line-through;
+  color: var(--grey-600);
+}
+@container (max-width: 360px) {
+  .date-block {
+    width: 64px;
+    min-height: 76px;
+  }
+  .date-block-day {
+    font-size: 1.7rem;
+  }
+}

@@ -8,7 +8,7 @@ import { TopBarProvider, useTopBarState } from './TopBar';
 const navItems: { to: string; label: string; icon: IconName; end?: boolean }[] = [
   { to: '/', label: 'Start', icon: 'home', end: true },
   { to: '/afspraken', label: 'Afspraken', icon: 'calendar' },
-  { to: '/apparatuur', label: 'Mijn apparatuur', icon: 'device' },
+  { to: '/apparatuur', label: 'Apparatuur', icon: 'device' },
   { to: '/profiel', label: 'Profiel', icon: 'user' },
 ];
 

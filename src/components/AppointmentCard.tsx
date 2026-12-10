@@ -2,7 +2,8 @@ import { Link } from 'react-router-dom';
 import {
   appointmentStatusLabel,
   appointmentTypeLabel,
-  formatDate,
+  formatDayMonth,
+  parseDate,
   formatDateTime,
   formatExpectedMonth,
   formatTimeSlot,
@@ -22,81 +23,137 @@ export const appointmentStatusTone: Record<Appointment['status'], BadgeTone> = {
   geannuleerd: 'danger',
 };
 
+const wdFmt = new Intl.DateTimeFormat('nl-NL', { weekday: 'short' });
+const monFmt = new Intl.DateTimeFormat('nl-NL', { month: 'short' });
+
+/** Kalenderblok: weekdag, groot dagnummer en maand. Zonder datum: de verwachte maand. */
+export function DateBlock({ date, month, muted }: { date?: string | null; month?: string | null; muted?: boolean }) {
+  const cls = `date-block${muted ? ' is-muted' : ''}`;
+  if (date) {
+    const d = parseDate(date);
+    return (
+      <span className={cls} aria-hidden="true">
+        <span className="date-block-top">{wdFmt.format(d).replace('.', '')}</span>
+        <span className="date-block-day">{d.getDate()}</span>
+        <span className="date-block-month">{monFmt.format(d).replace('.', '')}</span>
+      </span>
+    );
+  }
+  if (month) {
+    const [y, m] = month.split('-').map(Number);
+    return (
+      <span className={cls} aria-hidden="true">
+        <span className="date-block-top">rond</span>
+        <span className="date-block-day date-block-month-big">{monFmt.format(new Date(y, m - 1, 1)).replace('.', '')}</span>
+        <span className="date-block-month">{y}</span>
+      </span>
+    );
+  }
+  return (
+    <span className={cls} aria-hidden="true">
+      <Icon name="calendar" size={30} />
+    </span>
+  );
+}
+
 export function isUpcoming(a: Appointment) {
   return a.status === 'gepland' || a.status === 'gewijzigd' || a.status === 'onderweg';
 }
 
-/** Kaart voor een zuurstoflevering. */
+/** Kaart voor een zuurstoflevering. Zelfde opbouw als de bezoekkaart: soort, status, datum groot, tijd eronder. */
 export function AppointmentCard({ appointment: a, highlight }: { appointment: Appointment; highlight?: boolean }) {
   const rel = isUpcoming(a) && a.date ? relativeDay(a.date) : null;
+  const done = a.status === 'afgerond';
   return (
     <article
-      className={`card appointment${highlight ? ' card-highlight' : ''}`}
+      className={`card appt-card${highlight ? ' card-highlight' : ''}`}
       aria-label={appointmentTypeLabel[a.type]}
     >
-      <div className="card-top">
-        <span className="appointment-type">
-          <Icon name="truck" size={28} />
-          <h3>{appointmentTypeLabel[a.type]}</h3>
-        </span>
-        <Badge tone={appointmentStatusTone[a.status]}>{appointmentStatusLabel[a.status]}</Badge>
-      </div>
-      <dl className="facts">
-        <div>
-          <dt>
-            <Icon name="calendar" size={20} /> Datum
-          </dt>
-          <dd>
-            {a.date
-              ? formatDate(a.date)
-              : a.expectedMonth
-                ? `Verwacht in ${formatExpectedMonth(a.expectedMonth)}`
-                : 'De datum volgt'}
-            {rel && <span className="rel-day"> ({rel.toLowerCase()})</span>}
-          </dd>
+      <div className="appt-main">
+        <DateBlock date={done ? (a.completedAt?.slice(0, 10) ?? a.date) : a.date} month={a.expectedMonth} muted={done} />
+        <div className="appt-body">
+          <div className="appt-top">
+            <span className="appt-kind">
+              <Icon name="truck" size={20} />
+              <h3>{appointmentTypeLabel[a.type]}</h3>
+            </span>
+            <Badge tone={appointmentStatusTone[a.status]}>{appointmentStatusLabel[a.status]}</Badge>
+          </div>
+          {rel && <p className="appt-rel">{capitalize(rel)}</p>}
+          <p className="appt-date">
+            {done && a.completedAt
+              ? `Plaatsgevonden op ${formatDateTime(a.completedAt)}`
+              : a.date
+                ? formatDayMonth(a.date)
+                : a.expectedMonth
+                  ? `Verwacht in ${formatExpectedMonth(a.expectedMonth)}`
+                  : 'De datum volgt'}
+          </p>
         </div>
-        {a.status === 'afgerond' ? (
-          <div>
-            <dt>
-              <Icon name="check" size={20} /> Plaatsgevonden
-            </dt>
-            <dd>{a.completedAt ? formatDateTime(a.completedAt) : 'Afgerond'}</dd>
-          </div>
-        ) : (
-          <div>
-            <dt>
-              <Icon name="clock" size={20} /> Tijdvak
-            </dt>
-            <dd>{a.timeSlot ? capitalize(formatTimeSlot(a.timeSlot)) : <em>Het tijdvak is nog niet bekend</em>}</dd>
-          </div>
-        )}
-      </dl>
+      </div>
+      {!done && (
+        <p className="appt-slot">
+          <Icon name="clock" size={24} />
+          <span>
+            {a.timeSlot ? capitalize(formatTimeSlot(a.timeSlot)) : <em>Het tijdvak is nog niet bekend</em>}
+          </span>
+        </p>
+      )}
       {a.description && <p className="card-note">{a.description}</p>}
     </article>
   );
 }
 
-/** Compacte, klikbare kaart voor een monteursbezoek; opent het detailscherm. */
+/** Klikbare kaart voor een monteursbezoek; opent het detailscherm. */
 export function VisitCard({ visit: v, highlight }: { visit: Appointment; highlight?: boolean }) {
   const cancelled = v.status === 'geannuleerd';
+  const done = v.status === 'afgerond';
+  const rel = isUpcoming(v) && v.date ? relativeDay(v.date) : null;
+  const date = done
+    ? `Uitgevoerd op ${v.completedAt ? formatDateTime(v.completedAt) : formatDayMonth(v.date ?? '')}`
+    : v.date
+      ? formatDayMonth(v.date)
+      : v.expectedMonth
+        ? `Verwacht in ${formatExpectedMonth(v.expectedMonth)}`
+        : 'De datum volgt';
+  const time = done
+    ? null
+    : v.timeSlot
+      ? `Monteur verwacht ${formatTimeSlot(v.timeSlot)}`
+      : v.date
+        ? 'De datum staat vast, het tijdvak volgt'
+        : 'De precieze datum volgt';
   return (
     <Link
       to={`/afspraken/${v.id}`}
-      className={`card visit-card${highlight ? ' card-highlight' : ''}${cancelled ? ' is-cancelled' : ''}`}
+      className={`card appt-card visit-card${highlight ? ' card-highlight' : ''}${cancelled ? ' is-cancelled' : ''}`}
       aria-label={`${appointmentTypeLabel[v.type]}, ${appointmentStatusLabel[v.status]}: ${visitLine(v)}. Bekijk details`}
     >
-      <span className="visit-icon" aria-hidden="true">
-        <Icon name="tool" size={26} />
-      </span>
-      <span className="visit-body">
-        <span className="visit-head">
-          <span className="visit-type">{appointmentTypeLabel[v.type]}</span>
-          <Badge tone={appointmentStatusTone[v.status]}>{appointmentStatusLabel[v.status]}</Badge>
+      <span className="appt-main">
+        <DateBlock date={done ? (v.completedAt?.slice(0, 10) ?? v.date) : v.date} month={v.expectedMonth} muted={done || cancelled} />
+        <span className="appt-body">
+          <span className="appt-top">
+            <span className="appt-kind">
+              <Icon name="tool" size={20} />
+              <span className="appt-kind-label">{appointmentTypeLabel[v.type]}</span>
+            </span>
+            <Badge tone={appointmentStatusTone[v.status]}>{appointmentStatusLabel[v.status]}</Badge>
+          </span>
+          {rel && <span className="appt-rel">{capitalize(rel)}</span>}
+          <span className={`appt-date${cancelled ? ' strike' : ''}`}>{date}</span>
         </span>
-        <span className={`visit-planning${cancelled ? ' strike' : ''}`}>{visitLine(v)}</span>
-        {v.status === 'gewijzigd' && <span className="visit-flag">Nieuwe datum: let op de gewijzigde planning</span>}
       </span>
-      <Icon name="chevron-right" className="action-chevron" />
+      {time && (
+        <span className={`appt-slot${cancelled ? ' strike' : ''}${v.timeSlot ? '' : ' is-pending'}`}>
+          <Icon name="clock" size={24} />
+          <span>{time}</span>
+        </span>
+      )}
+      {v.status === 'gewijzigd' && <span className="visit-flag">Let op: dit bezoek is verplaatst</span>}
+      <span className="appt-more">
+        Bekijk details
+        <Icon name="arrow-right" size={22} />
+      </span>
     </Link>
   );
 }
