@@ -48,10 +48,7 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry?: ()
               Opnieuw proberen
             </button>
           )}
-          <a className="btn btn-secondary" href={`tel:${config.contactPhoneTel}`}>
-            <Icon name="phone" />
-            Bel {config.contactPhoneDisplay}
-          </a>
+          <CallButton variant="secondary" />
         </div>
       </div>
     </div>
@@ -159,4 +156,29 @@ export function Field({
 /** aria-describedby voor een invoerveld met hint/fout */
 export function describedBy(id: string, hint?: boolean, error?: string | null) {
   return [hint ? `${id}-hint` : null, error ? `${id}-error` : null].filter(Boolean).join(' ') || undefined;
+}
+
+/** Belknop met het ingestelde telefoonnummer van Westfalen Medical. */
+export function CallButton({
+  variant = 'call',
+  block,
+  label = 'Bel Westfalen Medical',
+}: {
+  variant?: 'call' | 'primary' | 'secondary';
+  block?: boolean;
+  label?: string;
+}) {
+  return (
+    <a
+      href={`tel:${config.contactPhoneTel}`}
+      className={`btn btn-${variant} btn-phone${block ? ' btn-block' : ''}`}
+      aria-label={`${label}, ${config.contactPhoneDisplay}`}
+    >
+      <Icon name="phone" size={variant === 'call' ? 28 : 24} />
+      <span className="btn-phone-text">
+        <span>{label}</span>
+        <span className="btn-phone-number">{config.contactPhoneDisplay}</span>
+      </span>
+    </a>
+  );
 }

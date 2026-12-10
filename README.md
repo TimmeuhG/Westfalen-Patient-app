@@ -3,6 +3,12 @@
 Klikbaar en functioneel prototype van een Nederlandstalige webapp voor patiënten met zuurstoftherapie thuis.
 Mobiel eerst, werkt ook op tablet en desktop. **Bevat uitsluitend fictieve gegevens.**
 
+Belangrijkste functies:
+
+- **Tellerstand doorgeven voor de stroomkostenvergoeding**: apparaat kiezen (automatisch bij één apparaat), laatste stand met afleesdatum, invoer in uren met komma als decimaalteken, controle bij een lagere stand per apparaat, samenvatting vóór verzending, ontvangstbevestiging en historie. Dubbel versturen wordt voorkomen (knopblokkade + idempotency-sleutel in de datalaag).
+- **Monteursbezoeken** (eerste controle, jaarcontrole, onderhoud): kaart op het startscherm, overzicht en detailscherm met geplande datum, verwachte aankomsttijd en bezoekadres. Toont ook gewijzigde en geannuleerde bezoeken en een knop ‘Bel Westfalen Medical’.
+- Zuurstofleveringen, mijn apparatuur, accessoires bestellen, contact en profiel (adreswijziging).
+
 ## Demo lokaal starten
 
 Vereist: Node.js 20 of hoger.
@@ -28,6 +34,7 @@ Onder **Profiel → Demo-instellingen** staan knoppen om tijdens een demonstrati
 - **Verwerk openstaande wijzigingen (backoffice)**: zet profielwijzigingen op ‘Verwerkt’ en accessoireaanvragen op ‘In behandeling’.
 - **Simuleer een verbindingsstoring**: alle schermen tonen hun foutmelding met ‘Opnieuw proberen’ en een belknop.
 - **Toon lege situatie**: patiënt zonder afspraken, apparaten en aanvragen (lege schermen).
+- **Toon patiënt met één apparaat**: het apparaat wordt bij de tellerstand automatisch gekozen.
 - **Demo opnieuw beginnen**: terug naar de beginsituatie.
 
 Alle invoer wordt bewaard in `localStorage` van de browser en blijft dus staan na vernieuwen.
@@ -51,10 +58,17 @@ npm run test:e2e:install   # eenmalig: Chromium downloaden
 npm run test:e2e
 ```
 
-De tests in `tests/kernflows.spec.ts` controleren of een patiënt zelfstandig:
+`tests/tellerstand-monteur.spec.ts` test op mobiel formaat:
 
-1. een afspraak kan bekijken (incl. ‘Het tijdvak is nog niet bekend’ en tijdstip van afgeronde afspraak);
-2. een tellerstand kan versturen (foutmelding bij ongeldige invoer, controlevraag bij lagere stand, ontvangstbevestiging);
+- de twee hoofdacties zijn direct zichtbaar op het startscherm;
+- tellerstand: apparaat kiezen, laatste stand + datum, foutmeldingen, komma als decimaalteken, controle bij lagere stand (met belknop), samenvatting, ‘Uw tellerstand is ontvangen’, dubbel tikken levert één registratie op, historie blijft na vernieuwen;
+- vergelijking per apparaat en automatische keuze bij één apparaat;
+- monteursbezoek met tijdvak, met alleen een datum, met alleen een verwachte maand, gewijzigd, geannuleerd en ‘Er is nog geen monteursbezoek gepland’.
+
+`tests/kernflows.spec.ts` controleert of een patiënt zelfstandig:
+
+1. een afspraak kan bekijken;
+2. (tellerstand: zie hierboven)
 3. een accessoire kan aanvragen (aantal, adrescontrole, aanvraagnummer, status ‘Aanvraag ontvangen’);
 4. een vraag kan stellen via het contactformulier;
 5. een adreswijziging kan doorgeven (huidig adres blijft zichtbaar tot verwerking);
@@ -84,7 +98,7 @@ De schermen kennen alleen de interface `DataService` (`src/data/DataService.ts`)
 
 | Domein | Interface | Mogelijke bron |
 |---|---|---|
-| Afspraken | `AppointmentService` | planning / routeplanning |
+| Afspraken (leveringen + monteursbezoeken) | `AppointmentService` | planning / routeplanning; tijdvak = indicatieve aankomsttijd uit de planning |
 | Apparatuur + tellerstanden | `DeviceService` | asset- / servicebeheer |
 | Accessoires + aanvragen | `OrderService` | orderverwerking / ERP |
 | Contactvragen | `ContactService` | klantenservice / CRM |
@@ -100,6 +114,8 @@ Aandachtspunten voor productie: authenticatie (bijv. DigiD of eigen inlog), AVG/
 
 ## Toegankelijkheid en ontwerp
 
+Huisstijl afgeleid van westfalenmedical.nl (december 2026): Westfalen-rood `#DA0025` voor primaire knoppen, rechte knoppen van 56px hoog met halfvette tekst, zwarte koppen en leigrijze lopende tekst (`#3D4750`), lichtgrijze vlakken, dunne lijniconen met pijl naar rechts, en een warme u-vorm (‘Wij helpen u graag verder’). Het eigen lettertype ‘Westfalen News Sans’ wordt niet meegeleverd (licentie); het wordt gebruikt als het op het apparaat staat, anders het systeemlettertype. Voor leesbaarheid gebruikt de app normaal gewicht in plaats van light.
+
 - Basisletter 18px, knoppen en invoervelden minimaal 56px hoog, iconen altijd met tekstlabel.
 - Hoog contrast, zichtbare focusrand, ‘Direct naar de inhoud’-link, foutmeldingen gekoppeld aan velden (`aria-describedby`, `aria-invalid`).
 - Vaste navigatie onderaan op mobiel en tablet, zijbalk op desktop.
@@ -107,6 +123,8 @@ Aandachtspunten voor productie: authenticatie (bijv. DigiD of eigen inlog), AVG/
 
 ## Screenshots (mobiel)
 
-| Start | Afspraken | Tellerstand | Profiel |
-|---|---|---|---|
-| ![](docs/screenshots/1-start.png) | ![](docs/screenshots/2-afspraken.png) | ![](docs/screenshots/4-tellerstand-controle.png) | ![](docs/screenshots/7-profiel.png) |
+| Start | Tellerstand: samenvatting | Ontvangen | Monteursbezoek | Gewijzigd bezoek |
+|---|---|---|---|---|
+| ![](docs/screenshots/01-start-boven.png) | ![](docs/screenshots/06-tellerstand-samenvatting.png) | ![](docs/screenshots/07-tellerstand-ontvangen.png) | ![](docs/screenshots/09-bezoek-met-tijdvak.png) | ![](docs/screenshots/10-bezoek-gewijzigd.png) |
+
+Let op: de demo-opslag heeft een versienummer. Na deze update start de demo eenmalig opnieuw met de beginsituatie.

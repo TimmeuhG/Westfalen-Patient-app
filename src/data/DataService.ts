@@ -22,6 +22,7 @@ import type {
 
 export interface AppointmentService {
   listAppointments(): Promise<Appointment[]>;
+  getAppointment(id: string): Promise<Appointment>;
 }
 
 export interface DeviceService {

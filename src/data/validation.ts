@@ -2,17 +2,55 @@
 
 export const MAX_METER_HOURS = 200_000;
 
+/**
+ * Leest een tellerstand zoals de patiënt die intypt.
+ * Accepteert een komma als decimaalteken (12480,5) en punten als duizendtalscheiding (12.480).
+ */
 export function parseMeterInput(raw: string): { hours: number | null; error: string | null } {
-  const cleaned = raw.trim().replace(/[.\s]/g, '');
+  const cleaned = raw.trim().replace(/\s/g, '');
   if (cleaned === '')
-    return { hours: null, error: 'Vul de tellerstand in. U vindt deze op het display van uw apparaat.' };
-  if (/,/.test(cleaned)) return { hours: null, error: 'Vul alleen hele uren in, zonder komma. Bijvoorbeeld: 12500.' };
-  if (!/^\d+$/.test(cleaned)) return { hours: null, error: 'Gebruik alleen cijfers. Bijvoorbeeld: 12500.' };
-  const hours = Number(cleaned);
+    return { hours: null, error: 'Vul de tellerstand in. U vindt deze op het display van uw zuurstofapparaat.' };
+  if (/^-/.test(cleaned)) return { hours: null, error: 'De tellerstand kan niet negatief zijn.' };
+  if (!/^[\d.,]+$/.test(cleaned))
+    return { hours: null, error: 'Gebruik alleen cijfers en eventueel een komma. Bijvoorbeeld: 12480 of 12480,5.' };
+
+  let normalized: string;
+  if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(cleaned)) {
+    normalized = cleaned.replace(/\./g, '').replace(',', '.'); // 12.480,5
+  } else if (/^\d+(,\d+)?$/.test(cleaned)) {
+    normalized = cleaned.replace(',', '.'); // 12480,5
+  } else if (/^\d+\.\d{1,2}$/.test(cleaned)) {
+    normalized = cleaned; // 12480.5 (punt als decimaalteken)
+  } else {
+    return {
+      hours: null,
+      error: 'Deze tellerstand klopt niet. Vul het getal in zoals het op het apparaat staat, bijvoorbeeld 12480,5.',
+    };
+  }
+  const decimals = normalized.split('.')[1];
+  if (decimals && decimals.length > 2) return { hours: null, error: 'Gebruik maximaal twee cijfers na de komma.' };
+
+  const hours = Number(normalized);
+  if (!Number.isFinite(hours)) return { hours: null, error: 'Deze tellerstand klopt niet.' };
   if (hours <= 0) return { hours: null, error: 'De tellerstand moet hoger zijn dan 0.' };
   if (hours > MAX_METER_HOURS)
     return { hours: null, error: 'Deze tellerstand is te hoog. Controleer het aantal cijfers.' };
   return { hours, error: null };
+}
+
+/** Afleesdatum: niet in de toekomst en niet vóór de vorige afleesdatum. */
+export function validateReadingDate(isoDate: string, today: string, previousDate?: string): string | null {
+  if (!isoDate) return 'Vul de datum in waarop u de stand heeft afgelezen.';
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return 'Vul een geldige datum in.';
+  if (isoDate > today) return 'De datum kan niet in de toekomst liggen.';
+  if (previousDate && isoDate < previousDate)
+    return 'Deze datum ligt vóór uw vorige doorgegeven stand. Controleer de datum.';
+  return null;
+}
+
+export function todayIso(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
 export function validatePostalCode(raw: string): string | null {

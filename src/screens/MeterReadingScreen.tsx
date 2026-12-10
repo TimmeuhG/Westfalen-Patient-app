@@ -1,11 +1,24 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Icon } from '../components/Icon';
-import { describedBy, EmptyState, ErrorState, Field, FormError, Loading, PageHeader, Success } from '../components/ui';
+import {
+  CallButton,
+  describedBy,
+  EmptyState,
+  ErrorState,
+  Field,
+  FormError,
+  InfoNote,
+  Loading,
+  PageHeader,
+  Success,
+} from '../components/ui';
 import { errorMessage, useAsync, useData } from '../data/DataContext';
-import { formatDateTime, formatHours } from '../data/format';
+import { formatDateTime, formatHours, formatShortDate } from '../data/format';
 import type { Device, MeterReading } from '../data/types';
-import { parseMeterInput } from '../data/validation';
+import { parseMeterInput, todayIso, validateReadingDate } from '../data/validation';
+
+const INTRO = 'Geef de tellerstand van uw zuurstofapparaat door voor uw stroomkostenvergoeding.';
 
 export function MeterReadingScreen() {
   const { deviceId } = useParams();
@@ -21,132 +34,196 @@ export function MeterReadingScreen() {
     );
 
   const list = devices.data ?? [];
+  // Eén apparaat: automatisch selecteren
   const device = deviceId ? list.find((d) => d.id === deviceId) : list.length === 1 ? list[0] : undefined;
 
   if (list.length === 0)
     return (
       <div className="stack">
-        <PageHeader title="Tellerstand doorgeven" back="/" />
+        <PageHeader title="Tellerstand doorgeven" back="/" intro={INTRO} />
         <EmptyState icon="device" title="Er zijn geen apparaten aan u gekoppeld">
-          <p>U kunt daarom nu geen tellerstand doorgeven.</p>
+          <p>U kunt daarom nu geen tellerstand doorgeven. Klopt dit niet? Bel ons.</p>
+          <CallButton variant="secondary" />
         </EmptyState>
       </div>
     );
 
   if (!device) return <DeviceChooser devices={list} />;
-  return <MeterForm key={device.id} device={device} back={deviceId ? '/apparatuur' : '/'} />;
+  return <MeterFlow key={device.id} device={device} multiple={list.length > 1} />;
 }
 
 function DeviceChooser({ devices }: { devices: Device[] }) {
   return (
     <div className="stack">
-      <PageHeader title="Tellerstand doorgeven" back="/" intro="Voor welk apparaat wilt u de tellerstand doorgeven?" />
-      <ul className="choice-list">
-        {devices.map((d) => (
-          <li key={d.id}>
-            <Link to={`/apparatuur/${d.id}/tellerstand`} className="action-tile">
-              <span className="action-icon">
-                <Icon name="device" size={30} />
-              </span>
-              <span className="action-text">
-                <span className="action-label">{d.name}</span>
-                <span className="action-hint">Serienummer {d.serialNumber}</span>
-              </span>
-              <Icon name="chevron-right" className="action-chevron" />
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <PageHeader title="Tellerstand doorgeven" back="/" intro={INTRO} />
+      <section className="stack-sm" aria-labelledby="choose-heading">
+        <h2 id="choose-heading">Voor welk apparaat geeft u de stand door?</h2>
+        <p className="subtle">Het serienummer staat op een sticker op het apparaat.</p>
+        <ul className="choice-list">
+          {devices.map((d) => (
+            <li key={d.id}>
+              <Link to={`/apparatuur/${d.id}/tellerstand`} className="action-tile">
+                <span className="action-icon">
+                  <Icon name="device" size={30} />
+                </span>
+                <span className="action-text">
+                  <span className="action-label">{d.name}</span>
+                  <span className="action-hint">
+                    Serienummer <span className="mono">{d.serialNumber}</span>
+                  </span>
+                </span>
+                <Icon name="arrow-right" className="action-chevron" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <StroomkostenInfo />
     </div>
   );
 }
 
-type Step = 'form' | 'confirm-lower' | 'done';
+function StroomkostenInfo() {
+  return (
+    <details className="card disclosure">
+      <summary>Waarom geeft u de tellerstand door?</summary>
+      <div className="stack-sm">
+        <p>
+          Heeft u thuis een vaste zuurstofconcentrator? Dan heeft u mogelijk recht op een tegemoetkoming in de
+          stroomkosten. Sommige zorgverzekeraars gebruiken daarvoor uw tellerstanden.
+        </p>
+        <p>
+          Of u een tegemoetkoming krijgt en hoe hoog die is, verschilt per zorgverzekeraar. Wat voor u geldt, staat in
+          de informatiebrief die u van ons kreeg bij de start van uw therapie.
+        </p>
+      </div>
+    </details>
+  );
+}
 
-function MeterForm({ device, back }: { device: Device; back: string }) {
+type Step = 'form' | 'check-lower' | 'summary' | 'done';
+
+interface Draft {
+  hours: number;
+  readingDate: string;
+  confirmedLower: boolean;
+  key: string; // idempotency-sleutel, blijft gelijk bij opnieuw proberen
+}
+
+function MeterFlow({ device, multiple }: { device: Device; multiple: boolean }) {
   const { service, refresh } = useData();
   const navigate = useNavigate();
   const readings = useAsync((s) => s.devices.listMeterReadings(device.id), [device.id]);
+  const today = todayIso();
+
   const [value, setValue] = useState('');
-  const [fieldError, setFieldError] = useState<string | null>(null);
+  const [date, setDate] = useState(today);
+  const [errors, setErrors] = useState<{ hours?: string | null; date?: string | null }>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [step, setStep] = useState<Step>('form');
-  const [pendingHours, setPendingHours] = useState<number | null>(null);
+  const [draft, setDraft] = useState<Draft | null>(null);
   const [sending, setSending] = useState(false);
+  const sendingRef = useRef(false); // blokkeert direct, ook vóór React opnieuw rendert
   const [receipt, setReceipt] = useState<MeterReading | null>(null);
 
   const previous = readings.data?.[0];
 
-  async function send(hours: number, confirmedLower: boolean) {
+  function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    const { hours, error } = parseMeterInput(value);
+    const dateError = validateReadingDate(date, today, previous?.readingDate);
+    setErrors({ hours: error, date: dateError });
+    if (hours === null || dateError) return;
+    setDraft({ hours, readingDate: date, confirmedLower: false, key: crypto.randomUUID() });
+    setSubmitError(null);
+    setStep(previous && hours < previous.hours ? 'check-lower' : 'summary');
+  }
+
+  async function send() {
+    if (!draft || sendingRef.current) return;
+    sendingRef.current = true;
     setSending(true);
     setSubmitError(null);
     try {
-      const r = await service.devices.submitMeterReading({ deviceId: device.id, hours, confirmedLower });
+      const r = await service.devices.submitMeterReading({
+        deviceId: device.id,
+        hours: draft.hours,
+        readingDate: draft.readingDate,
+        confirmedLower: draft.confirmedLower,
+        idempotencyKey: draft.key,
+      });
       setReceipt(r);
       setStep('done');
       setValue('');
+      setDate(today);
       refresh();
     } catch (e) {
       setSubmitError(errorMessage(e));
-      setStep('form');
     } finally {
+      sendingRef.current = false;
       setSending(false);
     }
   }
 
-  function onSubmit(e: FormEvent) {
-    e.preventDefault();
-    const { hours, error } = parseMeterInput(value);
-    setFieldError(error);
-    if (hours === null) return;
-    if (previous && hours < previous.hours) {
-      setPendingHours(hours);
-      setStep('confirm-lower');
-      return;
-    }
-    void send(hours, false);
-  }
-
   return (
     <div className="stack">
-      <PageHeader title="Tellerstand doorgeven" back={back} />
+      <PageHeader title="Tellerstand doorgeven" back={multiple ? '/tellerstand' : '/'} intro={INTRO} />
 
-      <div className="card card-flat">
+      <section className="card card-flat device-summary" aria-label="Gekozen apparaat">
         <p className="device-line">
           <Icon name="device" size={24} />
           <strong>{device.name}</strong>
         </p>
-        <p className="subtle">Serienummer {device.serialNumber}</p>
-        <p>
-          Vorige stand:{' '}
-          <strong>
-            {readings.loading ? 'laden…' : previous ? formatHours(previous.hours) : 'nog geen stand doorgegeven'}
-          </strong>
+        <p className="subtle">
+          Serienummer <span className="mono">{device.serialNumber}</span>
         </p>
-      </div>
+        <p className="last-reading">
+          {readings.loading ? (
+            'Laatste stand wordt geladen…'
+          ) : previous ? (
+            <>
+              Laatst doorgegeven: <strong>{formatHours(previous.hours)}</strong>, afgelezen op{' '}
+              {formatShortDate(previous.readingDate)}
+            </>
+          ) : (
+            'U heeft voor dit apparaat nog geen tellerstand doorgegeven.'
+          )}
+        </p>
+        {multiple && step !== 'done' && (
+          <Link to="/tellerstand" className="text-link">
+            Ander apparaat kiezen
+            <Icon name="arrow-right" size={20} />
+          </Link>
+        )}
+      </section>
 
       {step === 'done' && receipt && (
-        <Success title="Bedankt, wij hebben uw tellerstand ontvangen">
-          <p>
-            Tellerstand: <strong>{formatHours(receipt.hours)}</strong>
-            <br />
-            Ontvangen op {formatDateTime(receipt.submittedAt)}
-            <br />
-            Ontvangstnummer: <strong className="mono">{receipt.reference}</strong>
-          </p>
+        <Success title="Uw tellerstand is ontvangen">
+          <dl className="facts facts-compact">
+            <div>
+              <dt>Tellerstand</dt>
+              <dd>{formatHours(receipt.hours)}</dd>
+            </div>
+            <div>
+              <dt>Afgelezen op</dt>
+              <dd>{formatShortDate(receipt.readingDate)}</dd>
+            </div>
+            <div>
+              <dt>Ontvangstnummer</dt>
+              <dd className="mono">{receipt.reference}</dd>
+            </div>
+          </dl>
+          <p>U hoeft verder niets te doen. De stand staat hieronder in uw overzicht.</p>
           <div className="button-row">
             <button type="button" className="btn btn-primary" onClick={() => navigate('/')}>
               <Icon name="home" />
               Naar het startscherm
             </button>
-            <button type="button" className="btn btn-secondary" onClick={() => setStep('form')}>
-              Nog een stand doorgeven
-            </button>
           </div>
         </Success>
       )}
 
-      {step === 'confirm-lower' && pendingHours !== null && previous && (
+      {step === 'check-lower' && draft && previous && (
         <div
           className="notice notice-warning"
           role="alertdialog"
@@ -159,58 +236,115 @@ function MeterForm({ device, back }: { device: Device; back: string }) {
               Controleer de tellerstand
             </p>
             <p id="lower-desc">
-              U vulde <strong>{formatHours(pendingHours)}</strong> in. Dat is lager dan de vorige stand van{' '}
-              <strong>{formatHours(previous.hours)}</strong>. Meestal is de nieuwe stand hoger. Kijk nog eens goed op
-              het display van uw apparaat.
+              U vulde <strong>{formatHours(draft.hours)}</strong> in. Dat is lager dan de vorige stand van dit apparaat
+              (<strong>{formatHours(previous.hours)}</strong>). Kijk nog eens goed op het display van het apparaat.
             </p>
+            <p>Twijfelt u, of is uw apparaat vervangen? Bel ons, dan kijken wij met u mee.</p>
             <div className="button-row">
               <button type="button" className="btn btn-primary" onClick={() => setStep('form')} autoFocus>
                 <Icon name="edit" />
                 Stand aanpassen
               </button>
+              <CallButton variant="secondary" />
               <button
                 type="button"
-                className="btn btn-secondary"
-                disabled={sending}
-                onClick={() => send(pendingHours, true)}
+                className="btn btn-ghost"
+                onClick={() => {
+                  setDraft({ ...draft, confirmedLower: true });
+                  setStep('summary');
+                }}
               >
-                <Icon name="check" />
-                {sending ? 'Bezig met versturen…' : 'De stand klopt, toch versturen'}
+                De stand klopt, ga verder
               </button>
             </div>
           </div>
         </div>
       )}
 
-      {step === 'form' && (
-        <form className="card stack-sm" onSubmit={onSubmit} noValidate>
+      {step === 'summary' && draft && (
+        <section className="card stack-sm" aria-labelledby="summary-heading">
+          <h2 id="summary-heading">Controleer en verstuur</h2>
+          <dl className="facts">
+            <div>
+              <dt>Apparaat</dt>
+              <dd>
+                {device.name}
+                <br />
+                <span className="subtle">
+                  Serienummer <span className="mono">{device.serialNumber}</span>
+                </span>
+              </dd>
+            </div>
+            <div>
+              <dt>Tellerstand</dt>
+              <dd className="big-value">{formatHours(draft.hours)}</dd>
+            </div>
+            <div>
+              <dt>Afgelezen op</dt>
+              <dd>{formatShortDate(draft.readingDate)}</dd>
+            </div>
+          </dl>
+          {draft.confirmedLower && (
+            <p className="subtle">U heeft bevestigd dat deze stand lager is dan de vorige stand.</p>
+          )}
           <FormError message={submitError} />
+          <div className="button-row">
+            <button type="button" className="btn btn-primary" onClick={send} disabled={sending}>
+              <Icon name="check" />
+              {sending ? 'Bezig met versturen…' : 'Tellerstand versturen'}
+            </button>
+            <button type="button" className="btn btn-secondary" onClick={() => setStep('form')} disabled={sending}>
+              <Icon name="edit" />
+              Wijzigen
+            </button>
+          </div>
+        </section>
+      )}
+
+      {step === 'form' && (
+        <form className="card stack-sm" onSubmit={onSubmit} noValidate aria-label="Tellerstand invullen">
           <Field
             id="hours"
-            label="Nieuwe tellerstand (in uren)"
-            hint="U vindt de tellerstand op het display of urenteller van het apparaat. Vul alleen hele uren in."
-            error={fieldError}
+            label="Huidige tellerstand"
+            hint="Neem het getal over zoals het op het display of de urenteller van het apparaat staat."
+            error={errors.hours}
           >
             <div className="input-suffix">
               <input
                 id="hours"
                 name="hours"
                 type="text"
-                inputMode="numeric"
+                inputMode="decimal"
                 autoComplete="off"
                 value={value}
                 onChange={(e) => {
                   setValue(e.target.value);
-                  if (fieldError) setFieldError(null);
+                  if (errors.hours) setErrors((er) => ({ ...er, hours: null }));
                 }}
-                aria-invalid={!!fieldError}
-                aria-describedby={describedBy('hours', true, fieldError)}
+                aria-invalid={!!errors.hours}
+                aria-describedby={describedBy('hours', true, errors.hours)}
               />
-              <span aria-hidden="true">uur</span>
+              <span className="suffix">uur</span>
             </div>
           </Field>
-          <button type="submit" className="btn btn-primary btn-block" disabled={sending}>
-            {sending ? 'Bezig met versturen…' : 'Tellerstand versturen'}
+          <Field id="readingDate" label="Datum waarop u de stand heeft afgelezen" error={errors.date}>
+            <input
+              id="readingDate"
+              type="date"
+              className="input-short"
+              max={today}
+              value={date}
+              onChange={(e) => {
+                setDate(e.target.value);
+                if (errors.date) setErrors((er) => ({ ...er, date: null }));
+              }}
+              aria-invalid={!!errors.date}
+              aria-describedby={describedBy('readingDate', false, errors.date)}
+            />
+          </Field>
+          <button type="submit" className="btn btn-primary btn-block">
+            Verder
+            <Icon name="arrow-right" />
           </button>
         </form>
       )}
@@ -228,14 +362,27 @@ function MeterForm({ device, back }: { device: Device; back: string }) {
               <li key={r.id}>
                 <span className="history-main">{formatHours(r.hours)}</span>
                 <span className="history-sub">
-                  {formatDateTime(r.submittedAt)} · nr. {r.reference}
-                  {r.confirmedLower && ' · lager dan vorige stand, door u bevestigd'}
+                  Afgelezen op {formatShortDate(r.readingDate)} · ontvangen op {formatDateTime(r.submittedAt)} · nr.{' '}
+                  {r.reference}
+                  {r.confirmedLower && ' · lager dan de vorige stand, door u bevestigd'}
                 </span>
               </li>
             ))}
           </ul>
         )}
       </section>
+
+      {step === 'done' ? (
+        <InfoNote>
+          <p>
+            Wij bevestigen hiermee alleen dat wij uw tellerstand hebben ontvangen. Of u een tegemoetkoming in de
+            stroomkosten krijgt en hoe hoog die is, verschilt per zorgverzekeraar. Dit staat in de informatiebrief die u
+            van ons kreeg bij de start van uw therapie.
+          </p>
+        </InfoNote>
+      ) : (
+        <StroomkostenInfo />
+      )}
     </div>
   );
 }

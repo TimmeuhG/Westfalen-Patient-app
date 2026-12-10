@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Icon } from '../components/Icon';
 import {
   Badge,
+  CallButton,
   describedBy,
   EmptyState,
   ErrorState,
@@ -55,15 +56,16 @@ export function ContactScreen() {
 
   return (
     <div className="stack">
-      <PageHeader title="Contact" back="/" />
+      <PageHeader
+        title="Contact"
+        back="/"
+        intro="Wij helpen u graag verder. Bel ons, of stel uw vraag via het formulier."
+      />
 
       <section className="card call-card" aria-labelledby="call-heading">
         <h2 id="call-heading">Bel ons</h2>
         <p>Heeft u spoed of een probleem met uw zuurstof? Bel ons dan direct.</p>
-        <a href={`tel:${config.contactPhoneTel}`} className="btn btn-call btn-block">
-          <Icon name="phone" size={28} />
-          Bel {config.contactPhoneDisplay}
-        </a>
+        <CallButton block />
         <p className="subtle">{config.contactHours}</p>
       </section>
 

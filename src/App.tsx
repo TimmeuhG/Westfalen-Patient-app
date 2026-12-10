@@ -9,6 +9,7 @@ import { DevicesScreen } from './screens/DevicesScreen';
 import { HomeScreen } from './screens/HomeScreen';
 import { MeterReadingScreen } from './screens/MeterReadingScreen';
 import { ProfileScreen } from './screens/ProfileScreen';
+import { VisitDetailScreen } from './screens/VisitDetailScreen';
 
 export function App() {
   return (
@@ -19,6 +20,7 @@ export function App() {
             <Route element={<Layout />}>
               <Route index element={<HomeScreen />} />
               <Route path="afspraken" element={<AppointmentsScreen />} />
+              <Route path="afspraken/:id" element={<VisitDetailScreen />} />
               <Route path="apparatuur" element={<DevicesScreen />} />
               <Route path="apparatuur/:deviceId/tellerstand" element={<MeterReadingScreen />} />
               <Route path="tellerstand" element={<MeterReadingScreen />} />

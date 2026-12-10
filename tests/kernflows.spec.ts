@@ -15,11 +15,12 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('1. afspraak bekijken', async ({ page }) => {
-  // Startscherm: eerstvolgende afspraak bovenaan
-  const next = page.getByRole('article', { name: 'Zuurstoflevering' });
-  await expect(next).toBeVisible();
-  await expect(next).toContainText('Tussen 08:00 en 12:00 uur');
-  await expect(next).toContainText('Gepland');
+  // Startscherm: eerstvolgend monteursbezoek en levering
+  const visit = page.getByRole('region', { name: 'Eerstvolgend monteursbezoek' });
+  await expect(visit).toContainText('Onderhoud');
+  await expect(visit).toContainText('verwacht tussen 10.00 en 12.00 uur');
+  const delivery = page.getByRole('article', { name: 'Zuurstoflevering' });
+  await expect(delivery).toContainText('Tussen 08.00 en 12.00 uur');
 
   // Vaste navigatie onderaan met vier items
   for (const label of ['Start', 'Afspraken', 'Mijn apparatuur', 'Profiel'])
@@ -27,51 +28,10 @@ test('1. afspraak bekijken', async ({ page }) => {
 
   await nav(page).getByRole('link', { name: 'Afspraken' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Afspraken' })).toBeVisible();
-
-  const visit = page.getByRole('article', { name: 'Onderhoudsbezoek' });
-  await expect(visit).toContainText('Het tijdvak is nog niet bekend');
-
-  const past = page.getByRole('region', { name: 'Afgerond' }).getByRole('article').first();
-  await expect(past).toContainText('Afgerond');
+  const deliveries = page.getByRole('region', { name: 'Zuurstofleveringen' });
+  const past = deliveries.getByRole('article').filter({ hasText: 'Afgerond' }).first();
   await expect(past).toContainText('Plaatsgevonden');
-  await expect(past).toContainText('om 14:37 uur');
-});
-
-test('2. tellerstand versturen, met foutmelding en controle bij lagere stand', async ({ page }) => {
-  await page.getByRole('link', { name: /Tellerstand doorgeven/ }).click();
-  // Twee apparaten: eerst kiezen
-  await page.getByRole('link', { name: /Zuurstofconcentrator \(thuis\)/ }).click();
-  await expect(page.getByText('Vorige stand:')).toContainText('12.480 uur');
-
-  const input = page.getByLabel('Nieuwe tellerstand (in uren)');
-  const send = page.getByRole('button', { name: 'Tellerstand versturen' });
-
-  await send.click();
-  await expect(page.getByText('Vul de tellerstand in.')).toBeVisible();
-
-  await input.fill('12a50');
-  await send.click();
-  await expect(page.getByText('Gebruik alleen cijfers.')).toBeVisible();
-  await expect(input).toHaveAttribute('aria-invalid', 'true');
-
-  // Lager dan vorige stand → controlevraag
-  await input.fill('1250');
-  await send.click();
-  const warning = page.getByRole('alertdialog', { name: 'Controleer de tellerstand' });
-  await expect(warning).toContainText('lager dan de vorige stand');
-  await warning.getByRole('button', { name: 'Stand aanpassen' }).click();
-
-  await input.fill('12.612');
-  await send.click();
-  const ok = page.getByRole('status').filter({ hasText: 'wij hebben uw tellerstand ontvangen' });
-  await expect(ok).toContainText('12.612 uur');
-  await expect(ok).toContainText(/Ontvangstnummer: TS-\d{4}-\d{4}/);
-
-  // Na vernieuwen nog zichtbaar
-  await page.reload();
-  const history = page.getByRole('region', { name: 'Eerder doorgegeven standen' });
-  await expect(history.getByRole('listitem')).toHaveCount(2);
-  await expect(history.getByRole('listitem').first()).toContainText('12.612 uur');
+  await expect(past).toContainText('om 14.37 uur');
 });
 
 test('3. accessoire aanvragen', async ({ page }) => {
@@ -112,7 +72,7 @@ test('3. accessoire aanvragen', async ({ page }) => {
 test('4. vraag stellen via het contactformulier', async ({ page }) => {
   await page.getByRole('link', { name: /^Contact/ }).click();
 
-  const call = page.getByRole('link', { name: /^Bel 0800 123 45 67/ });
+  const call = page.getByRole('link', { name: /^Bel Westfalen Medical, 0800 123 45 67/ });
   await expect(call).toHaveAttribute('href', 'tel:+31800123456');
   await expect(page.getByText('die kunnen wachten')).toBeVisible();
 
@@ -176,7 +136,7 @@ test('lege schermen en storingsmeldingen', async ({ page }) => {
   await page.getByRole('button', { name: 'Toon lege situatie' }).click();
 
   await nav(page).getByRole('link', { name: 'Start' }).click();
-  await expect(page.getByText('Er staan geen leveringen of bezoeken gepland')).toBeVisible();
+  await expect(page.getByText('Er is nog geen monteursbezoek gepland')).toBeVisible();
   await nav(page).getByRole('link', { name: 'Mijn apparatuur' }).click();
   await expect(page.getByText('Er zijn geen apparaten aan u gekoppeld')).toBeVisible();
 

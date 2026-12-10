@@ -1,11 +1,12 @@
 import { Link } from 'react-router-dom';
-import { AppointmentCard } from '../components/AppointmentCard';
+import { AppointmentCard, isUpcoming, isVisit, VisitCard } from '../components/AppointmentCard';
 import { Icon } from '../components/Icon';
 import { ActionTile, EmptyState, ErrorState, Loading } from '../components/ui';
 import { useAsync } from '../data/DataContext';
 
 function greeting() {
   const h = new Date().getHours();
+  if (h < 6) return 'Goedenacht';
   if (h < 12) return 'Goedemorgen';
   if (h < 18) return 'Goedemiddag';
   return 'Goedenavond';
@@ -15,50 +16,66 @@ export function HomeScreen() {
   const patient = useAsync((s) => s.patient.getPatient());
   const appts = useAsync((s) => s.appointments.listAppointments());
 
-  const upcoming = appts.data?.filter((a) => a.status === 'gepland' || a.status === 'onderweg') ?? [];
-  const next = upcoming[0];
+  const upcoming = appts.data?.filter(isUpcoming) ?? [];
+  const nextVisit = upcoming.find(isVisit);
+  const nextDelivery = upcoming.find((a) => !isVisit(a));
 
   return (
     <div className="stack">
-      <div className="page-header">
+      <div className="page-header home-header">
         <h1 tabIndex={-1}>
           {greeting()}
           {patient.data ? `, ${patient.data.firstName}` : ''}
         </h1>
+        <p className="intro">Wat kunnen wij vandaag voor u doen?</p>
       </div>
 
-      <section aria-labelledby="next-heading" className="stack-sm">
-        <h2 id="next-heading">Uw eerstvolgende afspraak</h2>
+      <nav aria-label="Snel naar" className="primary-actions">
+        <Link to="/tellerstand" className="primary-action">
+          <Icon name="meter" size={34} />
+          <span>Tellerstand doorgeven</span>
+          <Icon name="arrow-right" className="primary-action-arrow" />
+        </Link>
+        <Link to={nextVisit ? `/afspraken/${nextVisit.id}` : '/afspraken'} className="primary-action">
+          <Icon name="tool" size={34} />
+          <span>Mijn monteursbezoek</span>
+          <Icon name="arrow-right" className="primary-action-arrow" />
+        </Link>
+      </nav>
+
+      <section aria-labelledby="visit-heading" className="stack-sm">
+        <h2 id="visit-heading">Eerstvolgend monteursbezoek</h2>
         {appts.loading && <Loading />}
         {appts.error && <ErrorState message={appts.error} onRetry={appts.reload} />}
-        {!appts.loading &&
+        {appts.data &&
           !appts.error &&
-          (next ? (
-            <>
-              <AppointmentCard appointment={next} highlight />
-              {upcoming.length > 1 && (
-                <Link to="/afspraken" className="text-link">
-                  Bekijk alle afspraken ({upcoming.length})
-                  <Icon name="chevron-right" size={20} />
-                </Link>
-              )}
-            </>
+          (nextVisit ? (
+            <VisitCard visit={nextVisit} highlight />
           ) : (
-            <EmptyState icon="calendar" title="Er staan geen leveringen of bezoeken gepland">
-              <p>Zodra er een afspraak is ingepland, ziet u die hier.</p>
+            <EmptyState icon="tool" title="Er is nog geen monteursbezoek gepland">
+              <p>Zodra wij een bezoek inplannen, ziet u dat hier.</p>
             </EmptyState>
           ))}
       </section>
 
+      {appts.data && !appts.error && (
+        <section aria-labelledby="delivery-heading" className="stack-sm">
+          <h2 id="delivery-heading">Eerstvolgende zuurstoflevering</h2>
+          {nextDelivery ? (
+            <AppointmentCard appointment={nextDelivery} />
+          ) : (
+            <EmptyState icon="truck" title="Er staan geen leveringen gepland" />
+          )}
+          <Link to="/afspraken" className="text-link">
+            Alle afspraken bekijken
+            <Icon name="arrow-right" size={20} />
+          </Link>
+        </section>
+      )}
+
       <section aria-labelledby="actions-heading" className="stack-sm">
-        <h2 id="actions-heading">Wat wilt u doen?</h2>
+        <h2 id="actions-heading">Meer regelen</h2>
         <div className="action-grid">
-          <ActionTile
-            to="/tellerstand"
-            icon="meter"
-            label="Tellerstand doorgeven"
-            hint="Het aantal uren van uw apparaat"
-          />
           <ActionTile
             to="/accessoires"
             icon="box"

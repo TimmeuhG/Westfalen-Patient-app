@@ -10,7 +10,9 @@ for (const route of routes) {
     await expect(page.getByRole('navigation', { name: 'Hoofdmenu' })).toBeVisible();
     await page.waitForLoadState('networkidle');
     await expect(page.locator('.loading')).toHaveCount(0);
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
     expect(overflow).toBeLessThanOrEqual(0);
   });
 }

@@ -57,6 +57,17 @@ export function DemoPanel() {
             type="button"
             className="btn btn-secondary"
             onClick={() => {
+              demo.reset('een_apparaat');
+              setMessage('Situatie met één apparaat geladen.');
+              refresh();
+            }}
+          >
+            Toon patiënt met één apparaat
+          </button>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => {
               demo.reset('standaard');
               setMessage('Demo teruggezet naar de beginsituatie.');
               refresh();
@@ -70,7 +81,7 @@ export function DemoPanel() {
             {message}
           </p>
         )}
-        <p className="subtle">Huidige situatie: {demo.scenario === 'leeg' ? 'leeg' : 'standaard demopatiënt'}</p>
+        <p className="subtle">Huidige situatie: {demo.scenario === 'leeg' ? 'leeg' : demo.scenario === 'een_apparaat' ? 'één apparaat' : 'standaard demopatiënt'}</p>
       </div>
     </details>
   );

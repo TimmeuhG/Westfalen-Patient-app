@@ -39,7 +39,7 @@ function DeviceCard({ device }: { device: Device }) {
               : readings.error
                 ? 'Kan nu niet worden getoond'
                 : last
-                  ? `${formatHours(last.hours)} (doorgegeven op ${formatShortDate(last.submittedAt)})`
+                  ? `${formatHours(last.hours)} (afgelezen op ${formatShortDate(last.readingDate)})`
                   : 'Nog geen tellerstand doorgegeven'}
           </dd>
         </div>

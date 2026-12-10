@@ -1,5 +1,10 @@
 /* Westfalen Medical – patiëntenapp
-   Rustig, hoog contrast (WCAG AA+), grote aanraakdoelen (min. 48–56px), basisfont 18px. */
+   Huisstijl afgeleid van westfalenmedical.nl: Westfalen-rood (#DA0025) voor primaire acties,
+   strakke rechte knoppen van 56px hoog, zwarte koppen, leigrijze lopende tekst, lichtgrijze vlakken
+   en dunne lijniconen met een pijl naar rechts. Aangepast voor ouderen: basisfont 18px,
+   normaal i.p.v. light gewicht, hoog contrast (WCAG AA+) en grote aanraakdoelen.
+   Het eigen lettertype 'Westfalen News Sans' wordt gebruikt als het lokaal geïnstalleerd is;
+   anders valt de app terug op het systeemlettertype. */
 
 :root {
   --blue-900: #002b55;
@@ -21,15 +26,23 @@
   --grey-200: #dde2e8;
   --bg: #f4f6f9;
   --white: #fff;
-  --radius: 14px;
+  --radius: 4px;
   --shadow: 0 1px 2px rgb(0 0 0 / 6%), 0 2px 8px rgb(0 0 0 / 5%);
   --nav-h: 76px;
-  --focus: 0 0 0 3px var(--white), 0 0 0 6px #f5a300;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --brand: #da0025;
+  --brand-dark: #a8001c;
+  --brand-50: #fdf0f2;
+  --ink: #111418;
+  --slate: #3d4750;
+  --navy: #002f63;
+  --sky: #009fe3;
+  --surface: #f0f0f0;
+  --focus: 0 0 0 3px var(--white), 0 0 0 6px var(--navy);
+  font-family: 'Westfalen News Sans', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   font-size: 18px;
   line-height: 1.5;
-  color: var(--grey-900);
-  background: var(--bg);
+  color: var(--slate);
+  background: var(--surface);
   -webkit-text-size-adjust: 100%;
 }
 
@@ -46,7 +59,9 @@ h2,
 h3 {
   line-height: 1.25;
   margin: 0;
-  color: var(--blue-900);
+  color: var(--ink);
+  font-weight: 650;
+  letter-spacing: -0.01em;
 }
 h1 {
   font-size: 1.75rem;
@@ -62,7 +77,7 @@ p {
   margin: 0;
 }
 a {
-  color: var(--blue-700);
+  color: var(--brand);
 }
 :focus-visible {
   outline: none;
@@ -106,8 +121,9 @@ h1:focus {
   gap: 12px;
   padding: 12px 16px;
   padding-top: max(12px, env(safe-area-inset-top));
-  background: var(--blue-800);
-  color: var(--white);
+  background: var(--white);
+  color: var(--ink);
+  border-bottom: 4px solid var(--brand);
 }
 .brand {
   display: flex;
@@ -119,9 +135,9 @@ h1:focus {
   place-items: center;
   width: 40px;
   height: 40px;
-  border-radius: 10px;
-  background: var(--white);
-  color: var(--blue-800);
+  border-radius: 0;
+  background: var(--brand);
+  color: var(--white);
   font-weight: 800;
   font-size: 1.3rem;
 }
@@ -133,7 +149,7 @@ h1:focus {
 .brand-sub {
   display: block;
   font-size: 0.85rem;
-  opacity: 0.9;
+  color: var(--slate);
 }
 .demo-flag {
   font-size: 0.75rem;
@@ -141,7 +157,7 @@ h1:focus {
   background: #ffe08a;
   color: #3d2c00;
   padding: 4px 10px;
-  border-radius: 999px;
+  border-radius: 0;
   white-space: nowrap;
 }
 
@@ -178,7 +194,7 @@ h1:focus {
   gap: 2px;
   min-height: var(--nav-h);
   padding: 6px 2px;
-  color: var(--grey-700);
+  color: var(--slate);
   text-decoration: none;
   font-size: 0.85rem;
   font-weight: 600;
@@ -187,9 +203,9 @@ h1:focus {
   border-top: 4px solid transparent;
 }
 .main-nav a.active {
-  color: var(--blue-800);
-  border-top-color: var(--blue-800);
-  background: var(--blue-50);
+  color: var(--brand);
+  border-top-color: var(--brand);
+  background: var(--brand-50);
 }
 
 @media (min-width: 960px) {
@@ -205,7 +221,7 @@ h1:focus {
   }
   .main-nav {
     position: sticky;
-    top: 72px;
+    top: 76px;
     align-self: start;
     border: none;
     box-shadow: none;
@@ -225,11 +241,11 @@ h1:focus {
     font-size: 1rem;
     border-top: none;
     border-left: 4px solid transparent;
-    border-radius: 0 10px 10px 0;
+    border-radius: 0;
   }
   .main-nav a.active {
-    border-left-color: var(--blue-800);
-    background: var(--blue-100);
+    border-left-color: var(--brand);
+    background: var(--white);
   }
   .app-main {
     margin: 0;
@@ -276,7 +292,7 @@ h1:focus {
   margin-left: -4px;
   border: none;
   background: none;
-  color: var(--blue-700);
+  color: var(--ink);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
@@ -295,16 +311,17 @@ h1:focus {
   background: var(--white);
   border: 1px solid var(--grey-200);
   border-radius: var(--radius);
-  padding: 18px;
+  padding: 20px;
   box-shadow: var(--shadow);
 }
 .card-flat {
   box-shadow: none;
-  background: var(--blue-50);
-  border-color: var(--blue-100);
+  background: var(--white);
+  border-color: var(--grey-200);
+  border-left: 6px solid var(--navy);
 }
 .card-highlight {
-  border: 2px solid var(--blue-700);
+  border-left: 6px solid var(--brand);
 }
 .card-top {
   display: flex;
@@ -322,7 +339,11 @@ h1:focus {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  color: var(--blue-800);
+  color: var(--ink);
+}
+.appointment-type svg,
+.device-line svg {
+  color: var(--brand);
 }
 
 .facts {
@@ -354,8 +375,8 @@ h1:focus {
 
 .badge {
   display: inline-block;
-  padding: 4px 12px;
-  border-radius: 999px;
+  padding: 4px 10px;
+  border-radius: 2px;
   font-size: 0.9rem;
   font-weight: 700;
   white-space: nowrap;
@@ -365,8 +386,8 @@ h1:focus {
   color: var(--grey-900);
 }
 .badge-info {
-  background: var(--blue-100);
-  color: var(--blue-900);
+  background: #e3ebf4;
+  color: var(--navy);
 }
 .badge-success {
   background: var(--green-50);
@@ -392,10 +413,10 @@ h1:focus {
   gap: 10px;
   min-height: 56px;
   padding: 0 22px;
-  border-radius: 12px;
+  border-radius: 0;
   border: 2px solid transparent;
   font: inherit;
-  font-weight: 700;
+  font-weight: 650;
   text-decoration: none;
   cursor: pointer;
   text-align: center;
@@ -405,28 +426,47 @@ h1:focus {
   cursor: not-allowed;
 }
 .btn-primary {
-  background: var(--blue-800);
+  background: var(--brand);
   color: var(--white);
 }
 .btn-primary:hover:not(:disabled) {
-  background: var(--blue-900);
+  background: var(--brand-dark);
 }
 .btn-secondary {
   background: var(--white);
-  color: var(--blue-800);
-  border-color: var(--blue-800);
+  color: var(--ink);
+  border-color: var(--ink);
 }
 .btn-secondary:hover:not(:disabled) {
-  background: var(--blue-50);
+  background: var(--surface);
+}
+.btn-ghost {
+  background: transparent;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .btn-call {
-  background: var(--green-700);
+  background: var(--brand);
   color: var(--white);
-  font-size: 1.25rem;
-  min-height: 68px;
+  font-size: 1.15rem;
+  min-height: 72px;
 }
 .btn-call:hover {
-  background: #145629;
+  background: var(--brand-dark);
+}
+.btn-phone {
+  justify-content: flex-start;
+  text-align: left;
+}
+.btn-phone-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+.btn-phone-number {
+  font-weight: 400;
+  font-size: 0.95em;
 }
 .btn-block {
   width: 100%;
@@ -439,8 +479,8 @@ h1:focus {
   width: 56px;
   padding: 0;
   background: var(--white);
-  color: var(--blue-800);
-  border-color: var(--blue-800);
+  color: var(--ink);
+  border-color: var(--ink);
 }
 .button-row {
   display: flex;
@@ -487,7 +527,7 @@ h1:focus {
   box-shadow: var(--shadow);
 }
 .action-tile:hover {
-  border-color: var(--blue-700);
+  border-color: var(--brand);
 }
 .action-icon {
   display: grid;
@@ -495,9 +535,9 @@ h1:focus {
   flex: none;
   width: 56px;
   height: 56px;
-  border-radius: 12px;
-  background: var(--blue-100);
-  color: var(--blue-800);
+  border-radius: 0;
+  background: var(--brand-50);
+  color: var(--brand);
 }
 .action-text {
   flex: 1;
@@ -507,14 +547,14 @@ h1:focus {
 .action-label {
   font-weight: 700;
   font-size: 1.1rem;
-  color: var(--blue-900);
+  color: var(--ink);
 }
 .action-hint {
   font-size: 0.92rem;
   color: var(--grey-600);
 }
 .action-chevron {
-  color: var(--blue-700);
+  color: var(--brand);
   flex: none;
 }
 .choice-list {
@@ -568,9 +608,9 @@ h1:focus {
   color: #3d2800;
 }
 .notice-info {
-  background: var(--blue-50);
-  border-color: var(--blue-100);
-  color: var(--blue-900);
+  background: #eef6fc;
+  border-color: #b9dcf3;
+  color: var(--navy);
 }
 
 .empty-state {
@@ -606,8 +646,8 @@ h1:focus {
 .spinner {
   width: 24px;
   height: 24px;
-  border: 3px solid var(--blue-100);
-  border-top-color: var(--blue-800);
+  border: 3px solid var(--brand-50);
+  border-top-color: var(--brand);
   border-radius: 50%;
   animation: spin 0.9s linear infinite;
 }
@@ -653,6 +693,7 @@ legend {
 input[type='text'],
 input[type='tel'],
 input[type='email'],
+input[type='date'],
 input:not([type]),
 textarea {
   width: 100%;
@@ -663,7 +704,7 @@ textarea {
   color: var(--grey-900);
   background: var(--white);
   border: 2px solid var(--grey-600);
-  border-radius: 10px;
+  border-radius: 0;
 }
 textarea {
   resize: vertical;
@@ -676,7 +717,7 @@ textarea {
 }
 input:focus-visible,
 textarea:focus-visible {
-  border-color: var(--blue-800);
+  border-color: var(--navy);
 }
 .input-short {
   max-width: 220px;
@@ -715,15 +756,15 @@ fieldset {
   min-height: 56px;
   padding: 8px 14px;
   border: 2px solid var(--grey-300);
-  border-radius: 10px;
+  border-radius: 0;
   background: var(--white);
   font-weight: 600;
   cursor: pointer;
 }
 .radio-group label.selected,
 .segmented label.selected {
-  border-color: var(--blue-800);
-  background: var(--blue-50);
+  border-color: var(--brand);
+  background: var(--brand-50);
 }
 .radio-group.field-invalid label {
   border-color: var(--red-700);
@@ -733,7 +774,7 @@ input[type='checkbox'] {
   width: 26px;
   height: 26px;
   flex: none;
-  accent-color: var(--blue-800);
+  accent-color: var(--brand);
   margin: 0;
 }
 @media (min-width: 640px) {
@@ -788,8 +829,8 @@ input[type='checkbox'] {
 }
 .address-block {
   padding: 12px 14px;
-  background: var(--blue-50);
-  border-radius: 10px;
+  background: var(--surface);
+  border-radius: 0;
   font-size: 1.05rem;
 }
 
@@ -824,7 +865,7 @@ input[type='checkbox'] {
   padding-left: 20px;
 }
 .quote {
-  border-left: 4px solid var(--blue-100);
+  border-left: 4px solid var(--grey-300);
   padding-left: 12px;
   margin-bottom: 8px;
   white-space: pre-wrap;
@@ -836,7 +877,7 @@ input[type='checkbox'] {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  border: 2px solid var(--green-700);
+  border-top: 4px solid var(--brand);
 }
 
 /* ---------- Profiel ---------- */
@@ -872,8 +913,7 @@ input[type='checkbox'] {
 }
 .change-form {
   padding: 16px;
-  background: var(--blue-50);
-  border-radius: 10px;
+  background: var(--surface);
 }
 .demo-panel summary {
   cursor: pointer;
@@ -885,4 +925,154 @@ input[type='checkbox'] {
 }
 .demo-panel[open] summary {
   margin-bottom: 12px;
+}
+
+/* ---------- Startscherm: twee hoofdacties ---------- */
+
+.home-header .intro {
+  font-size: 1.1rem;
+}
+.primary-actions {
+  display: grid;
+  gap: 12px;
+}
+@media (min-width: 640px) {
+  .primary-actions {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.primary-action {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 84px;
+  padding: 16px 20px;
+  background: var(--brand);
+  color: var(--white);
+  font-size: 1.2rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+.primary-action:hover {
+  background: var(--brand-dark);
+}
+.primary-action span {
+  flex: 1;
+}
+.primary-action-arrow {
+  flex: none;
+}
+
+/* ---------- Monteursbezoeken ---------- */
+
+.visit-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--slate);
+  text-decoration: none;
+  min-height: 84px;
+}
+.visit-card:hover {
+  border-color: var(--brand);
+}
+.visit-card.is-cancelled {
+  background: #fafafa;
+}
+.visit-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  background: var(--brand-50);
+  color: var(--brand);
+}
+.is-cancelled .visit-icon {
+  background: var(--surface);
+  color: var(--grey-600);
+}
+.visit-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.visit-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.visit-type {
+  font-weight: 700;
+  font-size: 1.12rem;
+  color: var(--ink);
+}
+.visit-planning {
+  font-size: 1.05rem;
+  color: var(--ink);
+}
+.visit-flag {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--amber-800);
+}
+.visit-status-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: -16px;
+}
+.strike {
+  text-decoration: line-through;
+  color: var(--grey-600);
+}
+.sub-heading {
+  font-size: 1rem;
+  color: var(--slate);
+  margin-top: 8px;
+}
+
+/* ---------- Tellerstand ---------- */
+
+.device-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.last-reading {
+  margin-top: 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--grey-200);
+}
+.facts-compact {
+  gap: 6px;
+}
+.facts-compact dt {
+  text-transform: none;
+  letter-spacing: 0;
+  color: inherit;
+}
+.big-value {
+  font-size: 1.6rem !important;
+  font-weight: 700;
+  color: var(--ink);
+}
+.input-suffix .suffix {
+  font-weight: 600;
+  font-size: 1.15rem;
+  color: var(--ink);
+}
+.disclosure summary {
+  cursor: pointer;
+  font-weight: 650;
+  color: var(--ink);
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+}
+.disclosure[open] summary {
+  margin-bottom: 10px;
 }

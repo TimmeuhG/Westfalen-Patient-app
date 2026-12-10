@@ -14,7 +14,7 @@ import type {
   Patient,
 } from '../types';
 
-export type DemoScenario = 'standaard' | 'leeg';
+export type DemoScenario = 'standaard' | 'leeg' | 'een_apparaat';
 
 export interface DemoState {
   version: number;
@@ -26,10 +26,12 @@ export interface DemoState {
   accessoryRequests: AccessoryRequest[];
   questions: ContactQuestion[];
   changeRequests: ChangeRequest[];
+  /** idempotencyKey → id van de geregistreerde tellerstand */
+  submissionKeys: Record<string, string>;
   counter: number;
 }
 
-export const DEMO_STATE_VERSION = 1;
+export const DEMO_STATE_VERSION = 2;
 
 function isoDate(offsetDays: number, from = new Date()): string {
   const d = new Date(from);
@@ -45,6 +47,14 @@ function isoDateTime(offsetDays: number, hour: number, minute = 0): string {
   d.setDate(d.getDate() + offsetDays);
   d.setHours(hour, minute, 0, 0);
   return d.toISOString();
+}
+
+/** 'YYYY-MM' van de maand over n maanden */
+function monthOffset(n: number): string {
+  const d = new Date();
+  d.setDate(1);
+  d.setMonth(d.getMonth() + n);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 }
 
 /** Volgende werkdag op of na de offset (geen leveringen in het weekend). */
@@ -78,6 +88,7 @@ export function createDemoState(scenario: DemoScenario = 'standaard'): DemoState
     accessoryRequests: [],
     questions: [],
     changeRequests: [],
+    submissionKeys: {},
     counter: 1000,
   };
   if (scenario === 'leeg') return base;
@@ -88,7 +99,7 @@ export function createDemoState(scenario: DemoScenario = 'standaard'): DemoState
       name: 'Zuurstofconcentrator (thuis)',
       model: 'AeroHome 5 (demo)',
       serialNumber: 'DEMO-CON-204518',
-      nextMaintenanceDate: workday(36),
+      nextMaintenanceDate: workday(5),
     },
     {
       id: DEVICE_PORTABLE,
@@ -99,37 +110,95 @@ export function createDemoState(scenario: DemoScenario = 'standaard'): DemoState
     },
   ];
 
+  const home = structuredClone(demoPatient.address);
+  const slotDate = workday(5);
+  const movedFrom = workday(12);
+
   base.appointments = [
     {
-      id: 'apt-001',
+      id: 'apt-lev-1',
       type: 'zuurstoflevering',
       date: workday(3),
+      expectedMonth: null,
       timeSlot: { from: '08:00', to: '12:00' },
       status: 'gepland',
       completedAt: null,
       description: 'Levering van zuurstofcilinders voor onderweg.',
+      visitAddress: home,
     },
     {
-      id: 'apt-002',
-      type: 'onderhoudsbezoek',
-      date: workday(36),
+      id: 'apt-mon-1',
+      type: 'onderhoud',
+      date: slotDate,
+      expectedMonth: null,
+      timeSlot: { from: '10:00', to: '12:00' },
+      status: 'gepland',
+      completedAt: null,
+      description:
+        'De monteur controleert uw zuurstofconcentrator, vervangt de filters en meet of het apparaat goed werkt. Het bezoek duurt ongeveer een half uur.',
+      deviceId: DEVICE_CONCENTRATOR,
+      visitAddress: home,
+    },
+    {
+      id: 'apt-mon-2',
+      type: 'jaarcontrole',
+      date: workday(19),
+      expectedMonth: null,
+      timeSlot: null,
+      status: 'gewijzigd',
+      completedAt: null,
+      description: 'Jaarlijkse controle van uw draagbare concentrator en de accu.',
+      deviceId: DEVICE_PORTABLE,
+      visitAddress: home,
+      previous: { date: movedFrom, timeSlot: { from: '13:00', to: '15:00' } },
+    },
+    {
+      id: 'apt-mon-3',
+      type: 'onderhoud',
+      date: null,
+      expectedMonth: monthOffset(3),
       timeSlot: null,
       status: 'gepland',
       completedAt: null,
-      description: 'Jaarlijks onderhoud van uw zuurstofconcentrator. De servicemedewerker komt bij u thuis.',
+      description: 'Periodiek onderhoud van uw zuurstofconcentrator.',
       deviceId: DEVICE_CONCENTRATOR,
+      visitAddress: home,
     },
     {
-      id: 'apt-000',
+      id: 'apt-mon-4',
+      type: 'jaarcontrole',
+      date: workday(26),
+      expectedMonth: null,
+      timeSlot: { from: '08:00', to: '10:00' },
+      status: 'geannuleerd',
+      completedAt: null,
+      description: 'Jaarlijkse controle van uw zuurstofconcentrator.',
+      deviceId: DEVICE_CONCENTRATOR,
+      visitAddress: home,
+      cancellationNote: 'Deze controle is samengevoegd met het onderhoudsbezoek. U hoeft niets te doen.',
+    },
+    {
+      id: 'apt-mon-0',
+      type: 'eerste_controle',
+      date: workday(-45),
+      expectedMonth: null,
+      timeSlot: { from: '09:00', to: '11:00' },
+      status: 'afgerond',
+      completedAt: new Date(`${workday(-45)}T09:52:00`).toISOString(),
+      description: 'Eerste controle na de start van uw zuurstoftherapie.',
+      deviceId: DEVICE_CONCENTRATOR,
+      visitAddress: home,
+    },
+    {
+      id: 'apt-lev-0',
       type: 'zuurstoflevering',
       date: workday(-17),
+      expectedMonth: null,
       timeSlot: { from: '13:00', to: '17:00' },
       status: 'afgerond',
-      completedAt: (() => {
-        const d = new Date(`${workday(-17)}T14:37:00`);
-        return d.toISOString();
-      })(),
+      completedAt: new Date(`${workday(-17)}T14:37:00`).toISOString(),
       description: 'Levering van zuurstofcilinders voor onderweg.',
+      visitAddress: home,
     },
   ];
 
@@ -138,11 +207,17 @@ export function createDemoState(scenario: DemoScenario = 'standaard'): DemoState
       id: 'mr-001',
       deviceId: DEVICE_CONCENTRATOR,
       hours: 12480,
+      readingDate: isoDate(-31),
       submittedAt: isoDateTime(-31, 10, 12),
       reference: 'TS-2026-0981',
       confirmedLower: false,
     },
   ];
+
+  if (scenario === 'een_apparaat') {
+    base.devices = base.devices.filter((d) => d.id === DEVICE_CONCENTRATOR);
+    base.appointments = base.appointments.filter((a) => a.deviceId !== DEVICE_PORTABLE);
+  }
 
   base.changeRequests = [
     {

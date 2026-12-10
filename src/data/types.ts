@@ -20,24 +20,42 @@ export interface Patient {
   email: string;
 }
 
-export type AppointmentType = 'zuurstoflevering' | 'onderhoudsbezoek' | 'servicebezoek';
+/** Leveringen en bezoeken van een servicemedewerker (monteur). */
+export type AppointmentType = 'zuurstoflevering' | 'eerste_controle' | 'jaarcontrole' | 'onderhoud';
 
-export type AppointmentStatus = 'gepland' | 'onderweg' | 'afgerond' | 'geannuleerd';
+export type AppointmentCategory = 'levering' | 'monteursbezoek';
+
+export type AppointmentStatus = 'gepland' | 'gewijzigd' | 'onderweg' | 'afgerond' | 'geannuleerd';
 
 export interface TimeSlot {
   from: string; // 'HH:mm'
   to: string; // 'HH:mm'
 }
 
+/**
+ * Planning uit het planningssysteem. Van grof naar fijn:
+ * - alleen expectedMonth bekend → 'Verwacht in december · de datum volgt'
+ * - date bekend, timeSlot niet → 'het tijdvak volgt'
+ * - date + timeSlot → 'verwacht tussen 10.00 en 12.00 uur' (tijdvak = indicatieve aankomsttijd)
+ */
 export interface Appointment {
   id: string;
   type: AppointmentType;
-  date: string; // 'YYYY-MM-DD'
+  date: string | null; // 'YYYY-MM-DD', null als de datum nog niet vastligt
+  expectedMonth: string | null; // 'YYYY-MM', verwachte periode als de datum nog niet vastligt
   timeSlot: TimeSlot | null; // null = tijdvak nog niet bekend
   status: AppointmentStatus;
   completedAt: string | null; // ISO tijdstip, alleen bij 'afgerond'
   description?: string;
   deviceId?: string;
+  visitAddress: Address | null;
+  /** Vorige planning als de afspraak is verplaatst (status 'gewijzigd') */
+  previous?: { date: string | null; timeSlot: TimeSlot | null } | null;
+  cancellationNote?: string | null;
+}
+
+export function appointmentCategory(type: AppointmentType): AppointmentCategory {
+  return type === 'zuurstoflevering' ? 'levering' : 'monteursbezoek';
 }
 
 export interface Device {
@@ -51,8 +69,9 @@ export interface Device {
 export interface MeterReading {
   id: string;
   deviceId: string;
-  hours: number;
-  submittedAt: string; // ISO tijdstip
+  hours: number; // mag decimalen bevatten (bijv. 12480,5)
+  readingDate: string; // 'YYYY-MM-DD' waarop de patiënt de stand afla
+  submittedAt: string; // ISO tijdstip van ontvangst
   reference: string;
   confirmedLower: boolean; // patiënt bevestigde een lagere stand dan de vorige
 }
@@ -115,7 +134,10 @@ export interface ChangeRequest {
 export interface NewMeterReading {
   deviceId: string;
   hours: number;
+  readingDate: string;
   confirmedLower: boolean;
+  /** Unieke sleutel per inzending: dezelfde sleutel twee keer = één registratie (voorkomt dubbel versturen) */
+  idempotencyKey: string;
 }
 
 export interface NewAccessoryRequest {

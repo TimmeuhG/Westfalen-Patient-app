@@ -6,6 +6,7 @@ import {
   type ChangeRequest,
   type ContactQuestion,
   type MeterReading,
+  type NewMeterReading,
 } from '../types';
 import { accessoryCatalog, createDemoState, DEMO_STATE_VERSION, type DemoScenario, type DemoState } from './seed';
 
@@ -118,7 +119,19 @@ export class DemoDataService implements DataService {
   /* ---------- domeinen ---------- */
 
   appointments = {
-    listAppointments: () => this.run(() => [...this.state.appointments].sort((a, b) => a.date.localeCompare(b.date))),
+    listAppointments: () =>
+      this.run(() =>
+        [...this.state.appointments].sort((a, b) =>
+          (a.date ?? `${a.expectedMonth}-99`).localeCompare(b.date ?? `${b.expectedMonth}-99`),
+        ),
+      ),
+
+    getAppointment: (id: string) =>
+      this.run(() => {
+        const a = this.state.appointments.find((x) => x.id === id);
+        if (!a) throw new DataError('Deze afspraak is niet gevonden. Misschien is deze verwijderd.', 'not_found');
+        return a;
+      }),
   };
 
   devices = {
@@ -128,22 +141,30 @@ export class DemoDataService implements DataService {
       this.run(() =>
         this.state.meterReadings
           .filter((r) => r.deviceId === deviceId)
-          .sort((a, b) => b.submittedAt.localeCompare(a.submittedAt)),
+          .sort((a, b) => b.readingDate.localeCompare(a.readingDate) || b.submittedAt.localeCompare(a.submittedAt)),
       ),
 
-    submitMeterReading: (input: { deviceId: string; hours: number; confirmedLower: boolean }) =>
+    submitMeterReading: (input: NewMeterReading) =>
       this.run(() => {
+        // Zelfde inzending nogmaals ontvangen (bijv. dubbel tikken of opnieuw proberen): niet opnieuw registreren.
+        const existingId = this.state.submissionKeys[input.idempotencyKey];
+        const existing = existingId && this.state.meterReadings.find((r) => r.id === existingId);
+        if (existing) return existing;
         if (!this.state.devices.some((d) => d.id === input.deviceId))
           throw new DataError('Dit apparaat is niet gevonden.', 'not_found');
+        if (!Number.isFinite(input.hours) || input.hours <= 0)
+          throw new DataError('De tellerstand is ongeldig.', 'validation');
         const reading: MeterReading = {
           id: crypto.randomUUID(),
           deviceId: input.deviceId,
           hours: input.hours,
+          readingDate: input.readingDate,
           submittedAt: new Date().toISOString(),
           reference: this.nextId('TS'),
           confirmedLower: input.confirmedLower,
         };
         this.state.meterReadings.push(reading);
+        this.state.submissionKeys[input.idempotencyKey] = reading.id;
         this.save();
         return reading;
       }),
