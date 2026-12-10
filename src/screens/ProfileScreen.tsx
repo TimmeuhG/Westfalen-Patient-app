@@ -23,6 +23,7 @@ import {
   validateRequired,
 } from '../data/validation';
 import { DemoPanel } from './DemoPanel';
+import { DeathReportLink } from './ContactScreen';
 import { InstallHint } from '../components/InstallHint';
 
 export function ProfileScreen() {
@@ -136,6 +137,7 @@ export function ProfileScreen() {
       </section>
 
       <InstallHint />
+      <DeathReportLink />
 
       <DemoPanel />
     </div>

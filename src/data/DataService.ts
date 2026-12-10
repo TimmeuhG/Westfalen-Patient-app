@@ -5,11 +5,13 @@ import type {
   ChangeRequest,
   CallbackRequest,
   ContactQuestion,
+  DeathReport,
   Device,
   MeterReading,
   NewAccessoryRequest,
   NewCallbackRequest,
   NewChangeRequest,
+  NewDeathReport,
   NewContactQuestion,
   NewMeterReading,
   NewVisitFeedback,
@@ -53,6 +55,9 @@ export interface PatientService {
   getPatient(): Promise<Patient>;
   listChangeRequests(): Promise<ChangeRequest[]>;
   submitChangeRequest(input: NewChangeRequest): Promise<ChangeRequest>;
+  /** Overlijden van de patiënt melden, door een naaste, met overlijdensakte */
+  listDeathReports(): Promise<DeathReport[]>;
+  submitDeathReport(input: NewDeathReport): Promise<DeathReport>;
 }
 
 export interface DataService {

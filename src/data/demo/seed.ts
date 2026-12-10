@@ -10,6 +10,7 @@ import type {
   Appointment,
   ChangeRequest,
   ContactQuestion,
+  DeathReport,
   Device,
   MeterReading,
   Patient,
@@ -27,13 +28,14 @@ export interface DemoState {
   accessoryRequests: AccessoryRequest[];
   questions: ContactQuestion[];
   callbacks: CallbackRequest[];
+  deathReports: DeathReport[];
   changeRequests: ChangeRequest[];
   /** idempotencyKey → id van de geregistreerde tellerstand */
   submissionKeys: Record<string, string>;
   counter: number;
 }
 
-export const DEMO_STATE_VERSION = 5;
+export const DEMO_STATE_VERSION = 6;
 
 function isoDate(offsetDays: number, from = new Date()): string {
   const d = new Date(from);
@@ -90,6 +92,7 @@ export function createDemoState(scenario: DemoScenario = 'standaard'): DemoState
     accessoryRequests: [],
     questions: [],
     callbacks: [],
+    deathReports: [],
     changeRequests: [],
     submissionKeys: {},
     counter: 1000,

@@ -83,6 +83,26 @@ export function validateEmail(raw: string): string | null {
   return null;
 }
 
+/** Overlijdensdatum: verplicht, niet in de toekomst en niet onwaarschijnlijk ver terug. */
+export function validateDateOfDeath(isoDate: string, today: string): string | null {
+  if (!isoDate) return 'Vul de datum van overlijden in.';
+  if (isoDate > today) return 'De datum van overlijden kan niet in de toekomst liggen.';
+  if (isoDate < '2000-01-01') return 'Controleer de datum van overlijden.';
+  return null;
+}
+
+export const CERTIFICATE_MAX_BYTES = 10 * 1024 * 1024;
+const CERTIFICATE_TYPES = ['application/pdf', 'image/jpeg', 'image/png', 'image/heic', 'image/heif', 'image/webp'];
+
+export function validateCertificate(file: { type: string; size: number; name: string } | null): string | null {
+  if (!file) return 'Voeg de overlijdensakte toe. Een foto of scan (pdf) is goed.';
+  const typeOk = CERTIFICATE_TYPES.includes(file.type) || /\.(pdf|jpe?g|png|heic|heif|webp)$/i.test(file.name);
+  if (!typeOk) return 'Dit bestand kunnen wij niet openen. Kies een pdf of een foto.';
+  if (file.size > CERTIFICATE_MAX_BYTES) return 'Dit bestand is te groot (maximaal 10 MB). Maak een nieuwe foto of scan.';
+  if (file.size === 0) return 'Dit bestand is leeg. Kies een ander bestand.';
+  return null;
+}
+
 export const QUESTION_MIN = 10;
 export const QUESTION_MAX = 1000;
 

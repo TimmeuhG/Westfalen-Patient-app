@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
 import { Icon } from '../components/Icon';
 import { PhotoPicker } from '../components/PhotoPicker';
 import {
@@ -159,6 +160,8 @@ export function ContactScreen() {
         )}
       </section>
 
+      <DeathReportLink />
+
       <section className="stack-sm" aria-labelledby="sent-heading">
         <h2 id="sent-heading">Uw verstuurde vragen</h2>
         {questions.loading && <Loading />}
@@ -279,6 +282,33 @@ function CallbackSection() {
           </div>
         </form>
       )}
+    </section>
+  );
+}
+
+/** Rustige ingang voor naasten om een overlijden te melden, met status als er al een melding loopt. */
+export function DeathReportLink() {
+  const reports = useAsync((s) => s.patient.listDeathReports());
+  const open = reports.data?.find((r) => r.status !== 'afgehandeld');
+  return (
+    <section className="card death-link" aria-labelledby="death-link-heading">
+      <span className="death-link-icon" aria-hidden="true">
+        <Icon name="heart" size={26} />
+      </span>
+      <div className="stack-sm">
+        <h2 id="death-link-heading" className="h3">
+          Een overlijden melden
+        </h2>
+        <p className="subtle">
+          {open
+            ? `Uw melding is ontvangen (nr. ${open.reference}). Bekijk hier de status.`
+            : 'Is uw naaste overleden? Hier kunt u dat aan ons doorgeven, met de overlijdensakte.'}
+        </p>
+        <Link to="/overlijden-melden" className="text-link">
+          {open ? 'Status bekijken' : 'Overlijden melden'}
+          <Icon name="arrow-right" size={20} />
+        </Link>
+      </div>
     </section>
   );
 }

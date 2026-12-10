@@ -6,6 +6,8 @@ import {
   type CallbackRequest,
   type ChangeRequest,
   type ContactQuestion,
+  type DeathReport,
+  type NewDeathReport,
   type MeterReading,
   type NewMeterReading,
 } from '../types';
@@ -87,6 +89,12 @@ export class DemoDataService implements DataService {
       if (c.field === 'phone') this.state.patient.phone = c.newValue;
       if (c.field === 'email') this.state.patient.email = c.newValue;
       n++;
+    }
+    for (const d of this.state.deathReports) {
+      if (d.status !== 'afgehandeld') {
+        d.status = d.status === 'ontvangen' ? 'in_behandeling' : 'afgehandeld';
+        n++;
+      }
     }
     for (const c of this.state.callbacks) {
       if (c.status === 'ontvangen') {
@@ -270,6 +278,33 @@ export class DemoDataService implements DataService {
 
     listChangeRequests: () =>
       this.run(() => [...this.state.changeRequests].sort((a, b) => b.createdAt.localeCompare(a.createdAt))),
+
+    listDeathReports: () =>
+      this.run(() => [...this.state.deathReports].sort((a, b) => b.createdAt.localeCompare(a.createdAt))),
+
+    submitDeathReport: (input: NewDeathReport) =>
+      this.run(() => {
+        if (this.state.deathReports.some((d) => d.status !== 'afgehandeld'))
+          throw new DataError(
+            'Er is al een melding van overlijden ontvangen. Wij nemen contact met u op. Heeft u vragen? Bel ons.',
+            'conflict',
+          );
+        if (!input.certificate?.name) throw new DataError('Voeg de overlijdensakte toe.', 'validation');
+        const d: DeathReport = {
+          ...input,
+          reporterName: input.reporterName.trim(),
+          reporterPhone: input.reporterPhone.trim(),
+          reporterEmail: input.reporterEmail.trim(),
+          note: input.note.trim(),
+          id: crypto.randomUUID(),
+          reference: this.nextId('OV'),
+          status: 'ontvangen',
+          createdAt: new Date().toISOString(),
+        };
+        this.state.deathReports.push(d);
+        this.save();
+        return d;
+      }),
 
     submitChangeRequest: (input: Parameters<DataService['patient']['submitChangeRequest']>[0]) =>
       this.run(() => {

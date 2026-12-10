@@ -182,6 +182,37 @@ export interface ChangeRequest {
   processedAt: string | null;
 }
 
+/* ---------- Overlijden melden (door een naaste) ---------- */
+
+export type Relation = 'partner' | 'kind' | 'familie' | 'zorgverlener' | 'anders';
+
+/** Gegevens van het geüploade document. De demo bewaart alleen de kenmerken, niet het bestand zelf. */
+export interface UploadedDocument {
+  name: string;
+  type: string;
+  size: number; // bytes
+}
+
+export type DeathReportStatus = 'ontvangen' | 'in_behandeling' | 'afgehandeld';
+
+export interface DeathReport {
+  id: string;
+  reference: string;
+  dateOfDeath: string; // 'YYYY-MM-DD'
+  reporterName: string;
+  relation: Relation;
+  reporterPhone: string;
+  reporterEmail: string;
+  certificate: UploadedDocument;
+  /** Naaste wil gebeld worden om het ophalen van de apparatuur af te spreken */
+  callAboutPickup: boolean;
+  note: string;
+  status: DeathReportStatus;
+  createdAt: string;
+}
+
+export type NewDeathReport = Omit<DeathReport, 'id' | 'reference' | 'status' | 'createdAt'>;
+
 /* ---------- Invoer voor schrijfacties ---------- */
 
 export interface NewMeterReading {
