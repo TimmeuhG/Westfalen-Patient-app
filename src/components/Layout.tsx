@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useData } from '../data/DataContext';
 import { Icon, type IconName } from './Icon';
+import { TextSizeButton } from './TextSize';
 import { TopBarProvider, useTopBarState } from './TopBar';
 
 const navItems: { to: string; label: string; icon: IconName; end?: boolean }[] = [
@@ -78,7 +79,7 @@ function AppShell() {
               <span className="app-bar-title" aria-hidden="true">
                 {title}
               </span>
-              <span className="app-bar-spacer" />
+              <TextSizeButton />
             </>
           ) : (
             <>
@@ -88,7 +89,10 @@ function AppShell() {
                 </span>
                 <span className="brand-name">{scrolled && title ? title : 'Westfalen Medical'}</span>
               </div>
-              {demo && <span className="demo-flag">Demo</span>}
+              <span className="app-bar-actions">
+                {demo && <span className="demo-flag">Demo</span>}
+                <TextSizeButton />
+              </span>
             </>
           )}
         </header>

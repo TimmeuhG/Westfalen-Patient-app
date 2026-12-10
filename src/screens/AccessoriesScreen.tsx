@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Icon } from '../components/Icon';
+import { Steps } from '../components/Steps';
 import {
   Badge,
   EmptyState,
@@ -126,26 +127,29 @@ function OrderFlow({ device }: { device: Device }) {
 
   if (step === 'done' && result)
     return (
-      <Success title="Uw aanvraag is ontvangen">
-        <p>
-          Aanvraagnummer: <strong className="mono">{result.requestNumber}</strong>
-          <br />
-          Status: <strong>{accessoryStatusLabel[result.status]}</strong>
-        </p>
-        <p>
-          Wij controleren uw aanvraag. De verzending is nog niet bevestigd. U ziet de status van uw aanvraag hieronder
-          bij ‘Mijn aanvragen’.
-        </p>
-        <div className="button-row">
-          <Link to="/" className="btn btn-primary">
-            <Icon name="home" />
-            Naar het startscherm
-          </Link>
-          <button type="button" className="btn btn-secondary" onClick={() => setStep('choose')}>
-            Nog iets bestellen
-          </button>
-        </div>
-      </Success>
+      <>
+        <Steps current={3} labels={['Kiezen', 'Controleren', 'Aangevraagd']} />
+        <Success title="Uw aanvraag is ontvangen">
+          <p>
+            Aanvraagnummer: <strong className="mono">{result.requestNumber}</strong>
+            <br />
+            Status: <strong>{accessoryStatusLabel[result.status]}</strong>
+          </p>
+          <p>
+            Wij controleren uw aanvraag. De verzending is nog niet bevestigd. U ziet de status van uw aanvraag hieronder
+            bij ‘Mijn aanvragen’.
+          </p>
+          <div className="button-row">
+            <Link to="/" className="btn btn-primary">
+              <Icon name="home" />
+              Naar het startscherm
+            </Link>
+            <button type="button" className="btn btn-secondary" onClick={() => setStep('choose')}>
+              Nog iets bestellen
+            </button>
+          </div>
+        </Success>
+      </>
     );
 
   if (accessories.loading) return <Loading />;
@@ -153,136 +157,142 @@ function OrderFlow({ device }: { device: Device }) {
 
   if (step === 'review')
     return (
-      <section className="card stack-sm" aria-labelledby="review-heading">
-        <h2 id="review-heading">Controleer uw aanvraag</h2>
-        <p className="subtle">Voor: {device.name}</p>
-        <ul className="history-list">
-          {chosen.map((a) => (
-            <li key={a.id}>
-              <span className="history-main">
-                {qty[a.id]} × {a.name}
-              </span>
-            </li>
-          ))}
-        </ul>
-        <h3>Afleveradres</h3>
-        {patient.loading && <Loading />}
-        {patient.error && <ErrorState message={patient.error} onRetry={patient.reload} />}
-        {patient.data && (
-          <>
-            <p className="address-block">
-              {patient.data.firstName} {patient.data.lastName}
-              <br />
-              {patient.data.address.street}
-              <br />
-              {patient.data.address.postalCode} {patient.data.address.city}
-            </p>
-            {pendingAddress && (
-              <InfoNote>
-                <p>
-                  Uw adreswijziging naar <strong>{pendingAddress.newValue}</strong> wordt nog verwerkt. Tot die tijd
-                  leveren wij op het adres hierboven.
-                </p>
-              </InfoNote>
-            )}
-            <label className="checkbox">
-              <input
-                type="checkbox"
-                checked={addressOk}
-                onChange={(e) => {
-                  setAddressOk(e.target.checked);
-                  setError(null);
-                }}
-              />
-              <span>Dit afleveradres klopt</span>
-            </label>
-            <p className="subtle">
-              Klopt het adres niet? <Link to="/profiel">Geef een adreswijziging door</Link> of bel ons.
-            </p>
-          </>
-        )}
-        <FormError message={error} />
-        <div className="button-row">
-          <button type="button" className="btn btn-primary" onClick={confirm} disabled={sending || !patient.data}>
-            <Icon name="check" />
-            {sending ? 'Bezig met versturen…' : 'Aanvraag bevestigen'}
-          </button>
-          <button type="button" className="btn btn-secondary" onClick={() => setStep('choose')}>
-            <Icon name="edit" />
-            Aanpassen
-          </button>
-        </div>
-      </section>
+      <>
+        <Steps current={2} labels={['Kiezen', 'Controleren', 'Aangevraagd']} />
+        <section className="card stack-sm" aria-labelledby="review-heading">
+          <h2 id="review-heading">Controleer uw aanvraag</h2>
+          <p className="subtle">Voor: {device.name}</p>
+          <ul className="history-list">
+            {chosen.map((a) => (
+              <li key={a.id}>
+                <span className="history-main">
+                  {qty[a.id]} × {a.name}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <h3>Afleveradres</h3>
+          {patient.loading && <Loading />}
+          {patient.error && <ErrorState message={patient.error} onRetry={patient.reload} />}
+          {patient.data && (
+            <>
+              <p className="address-block">
+                {patient.data.firstName} {patient.data.lastName}
+                <br />
+                {patient.data.address.street}
+                <br />
+                {patient.data.address.postalCode} {patient.data.address.city}
+              </p>
+              {pendingAddress && (
+                <InfoNote>
+                  <p>
+                    Uw adreswijziging naar <strong>{pendingAddress.newValue}</strong> wordt nog verwerkt. Tot die tijd
+                    leveren wij op het adres hierboven.
+                  </p>
+                </InfoNote>
+              )}
+              <label className="checkbox">
+                <input
+                  type="checkbox"
+                  checked={addressOk}
+                  onChange={(e) => {
+                    setAddressOk(e.target.checked);
+                    setError(null);
+                  }}
+                />
+                <span>Dit afleveradres klopt</span>
+              </label>
+              <p className="subtle">
+                Klopt het adres niet? <Link to="/profiel">Geef een adreswijziging door</Link> of bel ons.
+              </p>
+            </>
+          )}
+          <FormError message={error} />
+          <div className="button-row">
+            <button type="button" className="btn btn-primary" onClick={confirm} disabled={sending || !patient.data}>
+              <Icon name="check" />
+              {sending ? 'Bezig met versturen…' : 'Aanvraag bevestigen'}
+            </button>
+            <button type="button" className="btn btn-secondary" onClick={() => setStep('choose')}>
+              <Icon name="edit" />
+              Aanpassen
+            </button>
+          </div>
+        </section>
+      </>
     );
 
   const items = accessories.data ?? [];
   return (
-    <section className="stack-sm" aria-labelledby="acc-heading">
-      <h2 id="acc-heading">Passend bij: {device.name}</h2>
-      <p className="subtle">
-        Deze producten vallen onder de vergoede zorg, als u voldoet aan de richtlijnen van uw zorgverzekeraar. Extra
-        accu's en comfortartikelen, zoals neusgel, koopt u in de webshop van Westfalen Medical.
-      </p>
-      {items.length === 0 ? (
-        <EmptyState icon="box" title="Voor dit apparaat zijn geen accessoires te bestellen" />
-      ) : (
-        <ul className="accessory-list">
-          {items.map((a) => {
-            const n = qty[a.id] ?? 0;
-            return (
-              <li key={a.id} className={`card accessory${n > 0 ? ' card-highlight' : ''}`}>
-                <ProductImage image={a.image} size="md" />
-                <div className="accessory-text">
-                  <h3 id={`acc-${a.id}`}>{a.name}</h3>
-                  <p>{a.description}</p>
-                  <p className="subtle">Maximaal {a.maxQuantity} per aanvraag</p>
-                </div>
-                <div className="stepper" role="group" aria-labelledby={`acc-${a.id}`}>
-                  <button
-                    type="button"
-                    className="btn btn-icon"
-                    aria-label={`Eén ${a.name} minder`}
-                    disabled={n === 0}
-                    onClick={() => setQuantity(a.id, n - 1, a.maxQuantity)}
-                  >
-                    <Icon name="minus" />
-                  </button>
-                  <output aria-live="polite" aria-label={`Aantal ${a.name}`}>
-                    {n}
-                  </output>
-                  <button
-                    type="button"
-                    className="btn btn-icon"
-                    aria-label={`Eén ${a.name} meer`}
-                    disabled={n >= a.maxQuantity}
-                    onClick={() => setQuantity(a.id, n + 1, a.maxQuantity)}
-                  >
-                    <Icon name="plus" />
-                  </button>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-      <FormError message={error} />
-      {items.length > 0 && (
-        <button
-          type="button"
-          className="btn btn-primary btn-block"
-          onClick={() => {
-            if (chosen.length === 0) {
-              setError('Kies eerst minimaal één accessoire met de plus-knop.');
-              return;
-            }
-            setStep('review');
-          }}
-        >
-          Verder naar controleren
-          <Icon name="chevron-right" />
-        </button>
-      )}
-    </section>
+    <>
+      <Steps current={1} labels={['Kiezen', 'Controleren', 'Aangevraagd']} />
+      <section className="stack-sm" aria-labelledby="acc-heading">
+        <h2 id="acc-heading">Passend bij: {device.name}</h2>
+        <p className="subtle">
+          Deze producten vallen onder de vergoede zorg, als u voldoet aan de richtlijnen van uw zorgverzekeraar. Extra
+          accu's en comfortartikelen, zoals neusgel, koopt u in de webshop van Westfalen Medical.
+        </p>
+        {items.length === 0 ? (
+          <EmptyState icon="box" title="Voor dit apparaat zijn geen accessoires te bestellen" />
+        ) : (
+          <ul className="accessory-list">
+            {items.map((a) => {
+              const n = qty[a.id] ?? 0;
+              return (
+                <li key={a.id} className={`card accessory${n > 0 ? ' card-highlight' : ''}`}>
+                  <ProductImage image={a.image} size="md" />
+                  <div className="accessory-text">
+                    <h3 id={`acc-${a.id}`}>{a.name}</h3>
+                    <p>{a.description}</p>
+                    <p className="subtle">Maximaal {a.maxQuantity} per aanvraag</p>
+                  </div>
+                  <div className="stepper" role="group" aria-labelledby={`acc-${a.id}`}>
+                    <button
+                      type="button"
+                      className="btn btn-icon"
+                      aria-label={`Eén ${a.name} minder`}
+                      disabled={n === 0}
+                      onClick={() => setQuantity(a.id, n - 1, a.maxQuantity)}
+                    >
+                      <Icon name="minus" />
+                    </button>
+                    <output aria-live="polite" aria-label={`Aantal ${a.name}`}>
+                      {n}
+                    </output>
+                    <button
+                      type="button"
+                      className="btn btn-icon"
+                      aria-label={`Eén ${a.name} meer`}
+                      disabled={n >= a.maxQuantity}
+                      onClick={() => setQuantity(a.id, n + 1, a.maxQuantity)}
+                    >
+                      <Icon name="plus" />
+                    </button>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        <FormError message={error} />
+        {items.length > 0 && (
+          <button
+            type="button"
+            className="btn btn-primary btn-block"
+            onClick={() => {
+              if (chosen.length === 0) {
+                setError('Kies eerst minimaal één accessoire met de plus-knop.');
+                return;
+              }
+              setStep('review');
+            }}
+          >
+            Verder naar controleren
+            <Icon name="chevron-right" />
+          </button>
+        )}
+      </section>
+    </>
   );
 }
 

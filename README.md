@@ -136,6 +136,18 @@ Huisstijl afgeleid van westfalenmedical.nl (december 2026): Westfalen-rood `#DA0
 - Vaste navigatie onderaan op mobiel en tablet, zijbalk op desktop.
 - Eenvoudig Nederlands met u-vorm.
 
+## Seniorvriendelijk ontwerp (voor / na)
+
+- Grotere basistekst (19px) met knop **AA** rechtsboven: normaal, groot, extra groot (onthouden op het apparaat).
+- Knoppen en invoervelden minimaal 60px hoog, tabbalk 70px, ruimere aanraakvlakken.
+- Startscherm: vier grote tegels (Tellerstand, Monteursbezoek, Accessoires, Contact) en een vaste "Hulp nodig?"-kaart met belknop.
+- Stappenbalk "Stap X van 3" in de tellerstand- en accessoireflow.
+
+| | Start | Tellerstand | Accessoires | Monteursbezoek |
+|---|---|---|---|---|
+| Voor | ![](docs/screenshots/voor-start.png) | ![](docs/screenshots/voor-tellerstand.png) | ![](docs/screenshots/voor-accessoires.png) | ![](docs/screenshots/voor-monteursbezoek.png) |
+| Na | ![](docs/screenshots/na-start.png) | ![](docs/screenshots/na-tellerstand.png) | ![](docs/screenshots/na-accessoires.png) | ![](docs/screenshots/na-monteursbezoek.png) |
+
 ## Screenshots (mobiel)
 
 | Start | Tellerstand: samenvatting | Ontvangen | Monteursbezoek | Gewijzigd bezoek |

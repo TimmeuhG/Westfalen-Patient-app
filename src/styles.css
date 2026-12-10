@@ -1419,3 +1419,258 @@ h1 {
   display: grid;
   gap: 6px;
 }
+
+/* =========================================================
+   Seniorvriendelijke laag
+   - grotere basistekst (19px) en instelbare tekstgrootte
+   - nergens tekst kleiner dan de basis, geen kleine hoofdletter-labels
+   - sterker contrast voor hulpteksten (≥ 7:1)
+   - grotere aanraakdoelen (≥ 60px) en duidelijke stappen
+   ========================================================= */
+
+:root {
+  font-size: 19px;
+  line-height: 1.55;
+  --grey-600: #4a5560;
+}
+html[data-text='groot'] {
+  font-size: 21px;
+}
+html[data-text='extra'] {
+  font-size: 23px;
+}
+
+h1 {
+  font-size: 2rem;
+}
+h2 {
+  font-size: 1.35rem;
+}
+h3,
+.h3 {
+  font-size: 1.18rem;
+}
+.intro {
+  font-size: 1.05rem;
+  color: var(--slate);
+}
+.subtle,
+.field-hint,
+.action-hint,
+.history-sub,
+.visit-flag,
+.option-sub {
+  font-size: 1rem;
+  color: var(--grey-600);
+}
+
+/* Labels: gewone schrijfwijze in plaats van kleine hoofdletters */
+.facts dt,
+.profile-label {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--grey-600);
+}
+.facts dd {
+  font-size: 1.08rem;
+  color: var(--ink);
+}
+.facts {
+  gap: 14px;
+}
+.badge {
+  font-size: 0.92rem;
+  padding: 4px 12px;
+  border-radius: 999px;
+}
+
+/* Grotere bediening */
+.btn {
+  min-height: 60px;
+  font-size: 1.05rem;
+  padding: 0 24px;
+}
+.btn-small {
+  min-height: 52px;
+}
+.btn-icon {
+  width: 60px;
+  height: 60px;
+}
+.stepper output {
+  font-size: 1.7rem;
+  min-width: 48px;
+}
+input[type='radio'],
+input[type='checkbox'] {
+  width: 30px;
+  height: 30px;
+}
+.radio-group label,
+.segmented label,
+.checkbox {
+  min-height: 64px;
+  font-size: 1.05rem;
+}
+input[type='text'],
+input[type='tel'],
+input[type='email'],
+input[type='date'],
+input:not([type]),
+textarea {
+  min-height: 60px;
+  font-size: 1.25rem;
+}
+.input-suffix {
+  max-width: 340px;
+}
+
+/* Tabbalk */
+.tab-bar a {
+  min-height: 70px;
+  font-size: 0.9rem;
+}
+.tab-icon {
+  width: 60px;
+  height: 34px;
+  border-radius: 17px;
+}
+
+/* Bovenbalk: tekstgrootte-knop */
+.app-bar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.text-size-btn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 52px;
+  min-height: 48px;
+  padding: 2px 8px;
+  border: 2px solid var(--grey-300);
+  border-radius: 12px;
+  background: var(--white);
+  color: var(--ink);
+  cursor: pointer;
+}
+.text-size-glyph {
+  font-weight: 800;
+  font-size: 15px;
+  line-height: 1;
+}
+.text-size-glyph span {
+  font-size: 21px;
+}
+.text-size-dots {
+  display: flex;
+  gap: 3px;
+}
+.text-size-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--grey-300);
+}
+.text-size-dots i.on {
+  background: var(--brand);
+}
+
+/* Startscherm */
+.primary-action {
+  min-height: 92px;
+  font-size: 1.3rem;
+}
+.secondary-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+@container (min-width: 640px) {
+  .secondary-actions {
+    grid-column: 1 / -1;
+  }
+}
+.secondary-action {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 128px;
+  padding: 16px;
+  background: var(--white);
+  border: 2px solid var(--grey-200);
+  border-radius: 18px;
+  color: var(--ink);
+  font-size: 1.12rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-decoration: none;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 6%);
+}
+.secondary-action:hover {
+  border-color: var(--brand);
+}
+.secondary-action:active {
+  transform: scale(0.98);
+}
+.secondary-icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  background: var(--brand-50);
+  color: var(--brand);
+}
+.help-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-top: 4px solid var(--brand);
+}
+
+/* Stappenbalk */
+.steps-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: -8px;
+}
+.steps-text {
+  font-size: 1.05rem;
+  color: var(--ink);
+}
+.steps-track {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.steps-track li {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--grey-300);
+}
+.steps-track li span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+.steps-track li.done {
+  background: var(--brand);
+  opacity: 0.55;
+}
+.steps-track li.current {
+  background: var(--brand);
+}

@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { AppointmentCard, isUpcoming, isVisit, VisitCard } from '../components/AppointmentCard';
 import { Icon } from '../components/Icon';
-import { ActionTile, EmptyState, ErrorState, Loading } from '../components/ui';
+import { CallButton, EmptyState, ErrorState, Loading } from '../components/ui';
 import { useAsync } from '../data/DataContext';
 
 function greeting() {
@@ -41,6 +41,20 @@ export function HomeScreen() {
           <span>Mijn monteursbezoek</span>
           <Icon name="arrow-right" className="primary-action-arrow" />
         </Link>
+        <div className="secondary-actions">
+          <Link to="/accessoires" className="secondary-action">
+            <span className="secondary-icon">
+              <Icon name="box" size={32} />
+            </span>
+            <span>Accessoires bestellen</span>
+          </Link>
+          <Link to="/contact" className="secondary-action">
+            <span className="secondary-icon">
+              <Icon name="phone" size={32} />
+            </span>
+            <span>Contact</span>
+          </Link>
+        </div>
       </nav>
 
       <section aria-labelledby="visit-heading" className="stack-sm">
@@ -73,17 +87,12 @@ export function HomeScreen() {
         </section>
       )}
 
-      <section aria-labelledby="actions-heading" className="stack-sm">
-        <h2 id="actions-heading">Meer regelen</h2>
-        <div className="action-grid">
-          <ActionTile
-            to="/accessoires"
-            icon="box"
-            label="Accessoires bestellen"
-            hint="Bijvoorbeeld een neusbril of slang"
-          />
-          <ActionTile to="/contact" icon="phone" label="Contact" hint="Bellen of een vraag stellen" />
-        </div>
+      <section className="card help-card" aria-labelledby="help-heading">
+        <h2 id="help-heading" className="h3">
+          Hulp nodig?
+        </h2>
+        <p>Komt u er niet uit? Bel ons gerust. Wij helpen u graag.</p>
+        <CallButton block />
       </section>
     </div>
   );
