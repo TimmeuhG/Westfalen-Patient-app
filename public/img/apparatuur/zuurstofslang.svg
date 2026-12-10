@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="Illustratie opgerolde zuurstofslang">
+  <rect width="240" height="240" fill="#f4f5f7"/>
+  <g fill="none" stroke="#7fb8e0" stroke-width="7">
+    <ellipse cx="120" cy="120" rx="70" ry="52"/>
+    <ellipse cx="120" cy="120" rx="58" ry="42"/>
+    <ellipse cx="120" cy="120" rx="46" ry="32"/>
+  </g>
+  <path d="M190 120 C 205 150, 200 180, 214 200" fill="none" stroke="#7fb8e0" stroke-width="7" stroke-linecap="round"/>
+  <rect x="206" y="196" width="18" height="14" rx="3" fill="#ffffff" stroke="#3d4750" stroke-width="3"/>
+  <rect x="44" y="112" width="18" height="14" rx="3" fill="#ffffff" stroke="#3d4750" stroke-width="3"/>
+</svg>

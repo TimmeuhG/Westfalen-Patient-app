@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="Illustratie stationaire zuurstofconcentrator">
+  <rect width="240" height="240" fill="#f4f5f7"/>
+  <ellipse cx="120" cy="214" rx="62" ry="8" fill="#d9dde2"/>
+  <rect x="70" y="30" width="100" height="176" rx="14" fill="#ffffff" stroke="#3d4750" stroke-width="4"/>
+  <rect x="70" y="30" width="100" height="22" rx="10" fill="#e9ecef" stroke="#3d4750" stroke-width="4"/>
+  <rect x="104" y="36" width="32" height="8" rx="4" fill="#3d4750"/>
+  <rect x="86" y="66" width="68" height="34" rx="4" fill="#002f63"/>
+  <text x="120" y="89" font-family="Arial, sans-serif" font-size="15" font-weight="700" fill="#ffffff" text-anchor="middle">12480,5</text>
+  <circle cx="98" cy="118" r="7" fill="#da0025"/>
+  <circle cx="120" cy="118" r="7" fill="#9aa3ad"/>
+  <circle cx="142" cy="118" r="7" fill="#9aa3ad"/>
+  <rect x="86" y="136" width="68" height="44" rx="4" fill="#e9ecef"/>
+  <g stroke="#9aa3ad" stroke-width="3"><line x1="92" y1="146" x2="148" y2="146"/><line x1="92" y1="156" x2="148" y2="156"/><line x1="92" y1="166" x2="148" y2="166"/></g>
+  <circle cx="160" cy="80" r="6" fill="#ffffff" stroke="#3d4750" stroke-width="3"/>
+  <path d="M166 80 C 196 80, 200 120, 184 150 S 190 200, 214 196" fill="none" stroke="#7fb8e0" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="84" cy="208" r="7" fill="#3d4750"/><circle cx="156" cy="208" r="7" fill="#3d4750"/>
+</svg>

@@ -58,11 +58,20 @@ export function appointmentCategory(type: AppointmentType): AppointmentCategory 
   return type === 'zuurstoflevering' ? 'levering' : 'monteursbezoek';
 }
 
+/** Afbeelding: pad relatief aan de app (public/) of een volledige URL uit een productcatalogus. */
+export interface ImageRef {
+  src: string;
+  alt: string;
+}
+
 export interface Device {
   id: string;
   name: string;
   model: string;
   serialNumber: string;
+  kind: 'stationair' | 'mobiel';
+  summary?: string; // korte uitleg in eenvoudig Nederlands
+  image?: ImageRef;
   nextMaintenanceDate: string | null; // 'YYYY-MM-DD' of null als onbekend
 }
 
@@ -83,6 +92,7 @@ export interface Accessory {
   deviceIds: string[]; // apparaten waar dit accessoire bij past
   maxQuantity: number;
   unit: string; // bv. 'stuk', 'set'
+  image?: ImageRef;
 }
 
 export type AccessoryRequestStatus = 'aanvraag_ontvangen' | 'in_behandeling' | 'verzonden' | 'geleverd' | 'afgewezen';

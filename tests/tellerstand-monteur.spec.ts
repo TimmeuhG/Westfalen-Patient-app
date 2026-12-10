@@ -32,8 +32,10 @@ test('tellerstand doorgeven: kiezen, fouten, controle, samenvatting, bevestiging
   ).toBeVisible();
 
   // 1. Apparaat kiezen, met naam en serienummer
-  await expect(page.getByRole('link', { name: /Draagbare zuurstofconcentrator.*DEMO-POR-883072/ })).toBeVisible();
-  await page.getByRole('link', { name: /Zuurstofconcentrator \(thuis\).*DEMO-CON-204518/ }).click();
+  await expect(
+    page.getByRole('link', { name: /Mobiele zuurstofconcentrator.*Inogen Rove 6.*DEMO-POR-883072/ }),
+  ).toBeVisible();
+  await page.getByRole('link', { name: /Stationaire zuurstofconcentrator.*DEMO-CON-204518/ }).click();
 
   // 2. Laatst doorgegeven stand met datum
   const device = page.getByRole('region', { name: 'Gekozen apparaat' });
@@ -68,7 +70,7 @@ test('tellerstand doorgeven: kiezen, fouten, controle, samenvatting, bevestiging
   await input.fill('12612,5');
   await next.click();
   const summary = page.getByRole('region', { name: 'Controleer en verstuur' });
-  await expect(summary).toContainText('Zuurstofconcentrator (thuis)');
+  await expect(summary).toContainText('Stationaire zuurstofconcentrator');
   await expect(summary).toContainText('DEMO-CON-204518');
   await expect(summary).toContainText('12.612,5 uur');
   await expect(summary).toContainText('Afgelezen op');
@@ -109,7 +111,9 @@ test('één apparaat wordt automatisch gekozen', async ({ page }) => {
   await openDemoPanel(page);
   await page.getByRole('button', { name: 'Toon patiënt met één apparaat' }).click();
   await page.goto('/#/tellerstand');
-  await expect(page.getByRole('region', { name: 'Gekozen apparaat' })).toContainText('Zuurstofconcentrator (thuis)');
+  await expect(page.getByRole('region', { name: 'Gekozen apparaat' })).toContainText(
+    'Stationaire zuurstofconcentrator',
+  );
   await expect(page.getByLabel('Huidige tellerstand')).toBeVisible();
   await expect(page.getByText('Voor welk apparaat geeft u de stand door?')).toHaveCount(0);
 });
@@ -160,4 +164,18 @@ test('geen monteursbezoek gepland', async ({ page }) => {
       .getByRole('region', { name: 'Eerstvolgend monteursbezoek' })
       .getByText('Er is nog geen monteursbezoek gepland'),
   ).toBeVisible();
+});
+
+test('apparatuur en accessoires tonen een afbeelding', async ({ page }) => {
+  await page.goto('/#/apparatuur');
+  for (const alt of ['Stationaire zuurstofconcentrator met display', 'Mobiele zuurstofconcentrator in een draagtas']) {
+    const img = page.getByRole('img', { name: alt });
+    await expect(img).toBeVisible();
+    expect(await img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
+  }
+  await expect(page.getByText('Inogen Rove 6')).toBeVisible();
+  await page.goto('/#/accessoires');
+  const img = page.getByRole('img', { name: 'Neusbril' });
+  await expect(img).toBeVisible();
+  expect(await img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
 });

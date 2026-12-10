@@ -11,6 +11,7 @@ import {
   InfoNote,
   Loading,
   PageHeader,
+  ProductImage,
   Success,
 } from '../components/ui';
 import { errorMessage, useAsync, useData } from '../data/DataContext';
@@ -63,11 +64,10 @@ function DeviceChooser({ devices }: { devices: Device[] }) {
           {devices.map((d) => (
             <li key={d.id}>
               <Link to={`/apparatuur/${d.id}/tellerstand`} className="action-tile">
-                <span className="action-icon">
-                  <Icon name="device" size={30} />
-                </span>
+                <ProductImage image={d.image} size="sm" />
                 <span className="action-text">
                   <span className="action-label">{d.name}</span>
+                  <span className="action-hint">{d.model}</span>
                   <span className="action-hint">
                     Serienummer <span className="mono">{d.serialNumber}</span>
                   </span>
@@ -170,13 +170,18 @@ function MeterFlow({ device, multiple }: { device: Device; multiple: boolean }) 
       <PageHeader title="Tellerstand doorgeven" back={multiple ? '/tellerstand' : '/'} intro={INTRO} />
 
       <section className="card card-flat device-summary" aria-label="Gekozen apparaat">
-        <p className="device-line">
-          <Icon name="device" size={24} />
-          <strong>{device.name}</strong>
-        </p>
-        <p className="subtle">
-          Serienummer <span className="mono">{device.serialNumber}</span>
-        </p>
+        <div className="device-line-img">
+          <ProductImage image={device.image} size="sm" />
+          <div>
+            <p>
+              <strong>{device.name}</strong>
+            </p>
+            <p className="subtle">{device.model}</p>
+            <p className="subtle">
+              Serienummer <span className="mono">{device.serialNumber}</span>
+            </p>
+          </div>
+        </div>
         <p className="last-reading">
           {readings.loading ? (
             'Laatste stand wordt geladen…'

@@ -7,6 +7,7 @@ Belangrijkste functies:
 
 - **Tellerstand doorgeven voor de stroomkostenvergoeding**: apparaat kiezen (automatisch bij één apparaat), laatste stand met afleesdatum, invoer in uren met komma als decimaalteken, controle bij een lagere stand per apparaat, samenvatting vóór verzending, ontvangstbevestiging en historie. Dubbel versturen wordt voorkomen (knopblokkade + idempotency-sleutel in de datalaag).
 - **Monteursbezoeken** (eerste controle, jaarcontrole, onderhoud): kaart op het startscherm, overzicht en detailscherm met geplande datum, verwachte aankomsttijd en bezoekadres. Toont ook gewijzigde en geannuleerde bezoeken en een knop ‘Bel Westfalen Medical’.
+- **Apparatuur zoals Westfalen Medical die levert** (stationaire concentrator en mobiele Inogen Rove 6) met passende accessoires uit de vergoede zorg (neusbril, zuurstofslang, connector, masker, draagtas), elk met een afbeelding.
 - Zuurstofleveringen, mijn apparatuur, accessoires bestellen, contact en profiel (adreswijziging).
 
 ## Demo lokaal starten
@@ -112,6 +113,10 @@ Een koppeling maken:
 
 Aandachtspunten voor productie: authenticatie (bijv. DigiD of eigen inlog), AVG/NEN 7510 rond medische gegevens, logging, en een echte statusflow voor aanvragen en wijzigingen.
 
+## Afbeeldingen van apparatuur
+
+De illustraties in `public/img/apparatuur/` zijn eigen, rechtenvrije SVG-tekeningen. Productfoto's van westfalenmedical.nl of fabrikanten zijn bewust niet overgenomen vanwege beeldrechten. Vervangen kan zonder codewijziging: zet een foto met dezelfde bestandsnaam in die map, of geef in `src/data/demo/seed.ts` (later: de productcatalogus) een ander `image.src` op. Dat mag ook een volledige URL zijn.
+
 ## Toegankelijkheid en ontwerp
 
 Huisstijl afgeleid van westfalenmedical.nl (december 2026): Westfalen-rood `#DA0025` voor primaire knoppen, rechte knoppen van 56px hoog met halfvette tekst, zwarte koppen en leigrijze lopende tekst (`#3D4750`), lichtgrijze vlakken, dunne lijniconen met pijl naar rechts, en een warme u-vorm (‘Wij helpen u graag verder’). Het eigen lettertype ‘Westfalen News Sans’ wordt niet meegeleverd (licentie); het wordt gebruikt als het op het apparaat staat, anders het systeemlettertype. Voor leesbaarheid gebruikt de app normaal gewicht in plaats van light.
@@ -126,5 +131,9 @@ Huisstijl afgeleid van westfalenmedical.nl (december 2026): Westfalen-rood `#DA0
 | Start | Tellerstand: samenvatting | Ontvangen | Monteursbezoek | Gewijzigd bezoek |
 |---|---|---|---|---|
 | ![](docs/screenshots/01-start-boven.png) | ![](docs/screenshots/06-tellerstand-samenvatting.png) | ![](docs/screenshots/07-tellerstand-ontvangen.png) | ![](docs/screenshots/09-bezoek-met-tijdvak.png) | ![](docs/screenshots/10-bezoek-gewijzigd.png) |
+
+| Mijn apparatuur | Accessoires |
+|---|---|
+| ![](docs/screenshots/15-apparatuur.png) | ![](docs/screenshots/16-accessoires.png) |
 
 Let op: de demo-opslag heeft een versienummer. Na deze update start de demo eenmalig opnieuw met de beginsituatie.

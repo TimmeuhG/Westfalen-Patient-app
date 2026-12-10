@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Icon } from '../components/Icon';
-import { EmptyState, ErrorState, Loading, PageHeader } from '../components/ui';
+import { EmptyState, ErrorState, Loading, PageHeader, ProductImage } from '../components/ui';
 import { useAsync } from '../data/DataContext';
 import { formatDate, formatHours, formatShortDate } from '../data/format';
 import type { Device } from '../data/types';
@@ -10,19 +10,17 @@ function DeviceCard({ device }: { device: Device }) {
   const last = readings.data?.[0];
   return (
     <article className="card" aria-labelledby={`dev-${device.id}`}>
-      <div className="card-top">
-        <span className="appointment-type">
-          <Icon name="device" size={28} />
+      <div className="device-hero">
+        <ProductImage image={device.image} size="lg" />
+        <div className="device-hero-text">
           <h2 id={`dev-${device.id}`} className="h3">
             {device.name}
           </h2>
-        </span>
+          <p className="device-model">{device.model}</p>
+          {device.summary && <p className="subtle">{device.summary}</p>}
+        </div>
       </div>
       <dl className="facts">
-        <div>
-          <dt>Type</dt>
-          <dd>{device.model}</dd>
-        </div>
         <div>
           <dt>Serienummer</dt>
           <dd className="mono">{device.serialNumber}</dd>

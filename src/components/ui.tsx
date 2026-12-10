@@ -182,3 +182,18 @@ export function CallButton({
     </a>
   );
 }
+
+/** Productafbeelding. Relatieve paden worden opgezocht in public/ (werkt ook in een submap, zoals GitHub Pages). */
+export function ProductImage({
+  image,
+  size = 'md',
+}: {
+  image?: { src: string; alt: string };
+  size?: 'sm' | 'md' | 'lg';
+}) {
+  if (!image) return null;
+  const src = /^(https?:)?\/\//.test(image.src) ? image.src : `${import.meta.env.BASE_URL}${image.src}`;
+  return (
+    <img className={`product-img product-img-${size}`} src={src} alt={image.alt} loading="lazy" decoding="async" />
+  );
+}
