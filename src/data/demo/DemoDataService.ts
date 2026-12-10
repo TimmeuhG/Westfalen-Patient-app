@@ -1,5 +1,5 @@
 import type { DataService } from '../DataService';
-import { formatAddress } from '../format';
+import { formatAddress, formatIban } from '../format';
 import {
   DataError,
   type AccessoryRequest,
@@ -88,6 +88,7 @@ export class DemoDataService implements DataService {
       if (c.field === 'address' && c.newAddress) this.state.patient.address = c.newAddress;
       if (c.field === 'phone') this.state.patient.phone = c.newValue;
       if (c.field === 'email') this.state.patient.email = c.newValue;
+      if (c.field === 'iban') this.state.patient.iban = c.newValue;
       n++;
     }
     for (const d of this.state.deathReports) {
@@ -329,8 +330,8 @@ export class DemoDataService implements DataService {
             : {
                 id: crypto.randomUUID(),
                 field: input.field,
-                oldValue: input.field === 'phone' ? p.phone : p.email,
-                newValue: input.value.trim(),
+                oldValue: input.field === 'phone' ? p.phone : input.field === 'iban' ? p.iban : p.email,
+                newValue: input.field === 'iban' ? formatIban(input.value) : input.value.trim(),
                 status: 'in_behandeling',
                 createdAt: new Date().toISOString(),
                 processedAt: null,

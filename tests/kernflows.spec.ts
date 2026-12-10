@@ -147,3 +147,22 @@ test('lege schermen en storingsmeldingen', async ({ page }) => {
   await expect(page.getByRole('alert')).toContainText('Het lukt nu niet om uw gegevens te tonen');
   await expect(page.getByRole('button', { name: 'Opnieuw proberen' })).toBeVisible();
 });
+
+test('profiel: IBAN wijzigen met controle, BSN alleen de laatste 4 cijfers', async ({ page }) => {
+  await nav(page).getByRole('link', { name: 'Profiel' }).click();
+  const data = page.getByRole('region', { name: 'Mijn gegevens' });
+  await expect(data).toContainText('NL13 TEST 0123 4567 89');
+  await expect(data).toContainText('*****9872');
+  await expect(data).toContainText('Uw BSN kunt u niet wijzigen');
+  await expect(data.getByRole('button', { name: /Wijzigen bsn/i })).toHaveCount(0);
+
+  await data.getByRole('button', { name: 'Wijzigen iban' }).click();
+  const form = page.getByRole('form', { name: 'IBAN wijzigen' });
+  await form.getByLabel('Nieuw IBAN').fill('NL13 TEST 0123 4567 88');
+  await form.getByRole('button', { name: 'Wijziging doorgeven' }).click();
+  await expect(form.getByText('Dit IBAN klopt niet')).toBeVisible();
+  await form.getByLabel('Nieuw IBAN').fill('nl91abna0417164300');
+  await form.getByRole('button', { name: 'Wijziging doorgeven' }).click();
+  await expect(page.getByText('Uw wijziging is doorgegeven')).toBeVisible();
+  await expect(page.getByRole('article', { name: 'Wijziging IBAN' })).toContainText('NL91 ABNA 0417 1643 00');
+});

@@ -13,11 +13,12 @@ import {
   Success,
 } from '../components/ui';
 import { errorMessage, useAsync, useData } from '../data/DataContext';
-import { changeFieldLabel, changeStatusLabel, formatDateTime } from '../data/format';
+import { changeFieldLabel, changeStatusLabel, formatDateTime, formatIban, maskBsn } from '../data/format';
 import type { ChangeField, ChangeRequest, Patient } from '../data/types';
 import {
   normalizePostalCode,
   validateEmail,
+  validateIban,
   validatePhone,
   validatePostalCode,
   validateRequired,
@@ -53,14 +54,12 @@ export function ProfileScreen() {
       {p && (
         <section className="card stack-sm" aria-labelledby="data-heading">
           <h2 id="data-heading">Mijn gegevens</h2>
-          <dl className="facts facts-profile">
-            <div>
-              <dt>Naam</dt>
-              <dd>
-                {p.firstName} {p.lastName}
-              </dd>
+          <div className="profile-item">
+            <p className="profile-label">Naam</p>
+            <div className="profile-value">
+              {p.firstName} {p.lastName}
             </div>
-          </dl>
+          </div>
 
           <ProfileItem
             label="Adres"
@@ -69,16 +68,8 @@ export function ProfileScreen() {
               <>
                 {p.address.street}
                 <br />
-                {p.address.postalCode}
+                {p.address.postalCode} {p.address.city}
               </>
-            }
-            extra={
-              <dl className="facts">
-                <div>
-                  <dt>Woonplaats</dt>
-                  <dd>{p.address.city}</dd>
-                </div>
-              </dl>
             }
             pending={pending('address')}
             editing={editing}
@@ -106,7 +97,26 @@ export function ProfileScreen() {
             patient={p}
             onDone={setDone}
           />
-          <p className="subtle">Is uw naam niet juist? Bel ons, dan passen wij die aan.</p>
+          <ProfileItem
+            label="IBAN"
+            field="iban"
+            value={<span className="mono">{formatIban(p.iban)}</span>}
+            pending={pending('iban')}
+            editing={editing}
+            setEditing={setEditing}
+            patient={p}
+            onDone={setDone}
+          />
+          <div className="profile-item">
+            <p className="profile-label">BSN</p>
+            <div className="profile-value">
+              <span className="mono" aria-label={`BSN eindigend op ${p.bsnLast4.split('').join(' ')}`}>
+                {maskBsn(p.bsnLast4)}
+              </span>
+            </div>
+            <p className="profile-note">Uw BSN kunt u niet wijzigen. Voor uw veiligheid tonen wij alleen de laatste 4 cijfers.</p>
+          </div>
+          <p className="subtle">Is uw naam of BSN niet juist? Bel ons, dan passen wij het aan.</p>
         </section>
       )}
 
@@ -169,21 +179,19 @@ function ProfileItem({
   return (
     <div className="profile-item">
       <div className="profile-row">
-        <div>
-          <p className="profile-label">
-            {label}
-            {field === 'address' && pending ? ' (huidig geregistreerd)' : ''}
-          </p>
-          <p className="profile-value">{value}</p>
-          {extra}
-        </div>
+        <p className="profile-label">
+          {label}
+          {field === 'address' && pending ? ' (huidig geregistreerd)' : ''}
+        </p>
         {!pending && !isEditing && (
-          <button type="button" className="btn btn-secondary btn-small" onClick={() => setEditing(field)}>
-            <Icon name="edit" />
+          <button type="button" className="profile-edit" onClick={() => setEditing(field)}>
+            <Icon name="edit" size={20} />
             Wijzigen<span className="sr-only"> {label.toLowerCase()}</span>
           </button>
         )}
       </div>
+      <div className="profile-value">{value}</div>
+      {extra}
       {pending && (
         <InfoNote>
           <p>
@@ -245,12 +253,11 @@ function ChangeForm({
         if (same) next.street = 'Dit is hetzelfde adres als uw huidige adres.';
       }
     } else {
-      const err = field === 'phone' ? validatePhone(value) : validateEmail(value);
-      const current = field === 'phone' ? patient.phone : patient.email;
+      const err = field === 'phone' ? validatePhone(value) : field === 'iban' ? validateIban(value) : validateEmail(value);
+      const current = field === 'phone' ? patient.phone : field === 'iban' ? patient.iban : patient.email;
+      const norm = (x: string) => (field === 'iban' ? x.replace(/\s+/g, '') : x.trim()).toLowerCase();
       next = {
-        value:
-          err ??
-          (value.trim().toLowerCase() === current.toLowerCase() ? 'Dit is hetzelfde als uw huidige gegeven.' : null),
+        value: err ?? (norm(value) === norm(current) ? 'Dit is hetzelfde als uw huidige gegeven.' : null),
       };
     }
     setErrors(next);
@@ -331,18 +338,25 @@ function ChangeForm({
           </Field>
         </>
       ) : (
-        <Field id={`new-${field}`} label={`Nieuw ${changeFieldLabel[field].toLowerCase()}`} error={errors.value}>
+        <Field
+          id={`new-${field}`}
+          label={field === 'iban' ? 'Nieuw IBAN' : `Nieuw ${changeFieldLabel[field].toLowerCase()}`}
+          hint={field === 'iban' ? 'Het rekeningnummer moet op uw naam staan. Bijvoorbeeld NL12 BANK 0123 4567 89.' : undefined}
+          error={errors.value}
+        >
           <input
             id={`new-${field}`}
-            type={field === 'phone' ? 'tel' : 'email'}
-            autoComplete={field === 'phone' ? 'tel' : 'email'}
+            type={field === 'phone' ? 'tel' : field === 'iban' ? 'text' : 'email'}
+            autoComplete={field === 'phone' ? 'tel' : field === 'iban' ? 'off' : 'email'}
+            autoCapitalize={field === 'iban' ? 'characters' : undefined}
+            spellCheck={field === 'iban' ? false : undefined}
             value={value}
             onChange={(e) => {
               setValue(e.target.value);
               clear('value');
             }}
             aria-invalid={!!errors.value}
-            aria-describedby={describedBy(`new-${field}`, false, errors.value)}
+            aria-describedby={describedBy(`new-${field}`, field === 'iban', errors.value)}
           />
         </Field>
       )}

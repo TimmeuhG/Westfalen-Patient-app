@@ -2228,3 +2228,68 @@ h2 {
   display: grid;
   gap: 10px;
 }
+
+/* ---------- Profiel compact ---------- */
+
+.profile-item {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.profile-item:first-of-type {
+  border-top: 0;
+  padding-top: 0;
+}
+.profile-item .profile-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: nowrap;
+  min-height: 0;
+}
+.profile-item .profile-label {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 650;
+  color: var(--grey-600);
+}
+.profile-item .profile-value {
+  margin: 2px 0 0;
+  font-size: 1.05rem;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.profile-edit {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  min-height: 44px;
+  margin: -8px -8px -8px 0;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--brand);
+  cursor: pointer;
+}
+.profile-edit:hover {
+  background: var(--brand-50);
+}
+.profile-edit:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+.profile-note {
+  margin: 4px 0 0;
+  font-size: 0.9rem;
+  color: var(--grey-600);
+}
+.profile-item .change-form,
+.profile-item .notice,
+.profile-item .info-note {
+  margin-top: 12px;
+}

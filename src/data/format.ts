@@ -139,7 +139,18 @@ export const changeFieldLabel: Record<ChangeField, string> = {
   address: 'Adres',
   phone: 'Telefoonnummer',
   email: 'E-mailadres',
+  iban: 'IBAN',
 };
+
+/** 'nl13test0123456789' → 'NL13 TEST 0123 4567 89' */
+export function formatIban(raw: string): string {
+  return raw.replace(/\s+/g, '').toUpperCase().replace(/(.{4})(?=.)/g, '$1 ');
+}
+
+/** BSN tonen met alleen de laatste 4 cijfers: '*****9872' */
+export function maskBsn(last4: string): string {
+  return `*****${last4}`;
+}
 
 export const changeStatusLabel: Record<ChangeRequestStatus, string> = {
   in_behandeling: 'In behandeling',

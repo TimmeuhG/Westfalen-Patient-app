@@ -35,7 +35,7 @@ export interface DemoState {
   counter: number;
 }
 
-export const DEMO_STATE_VERSION = 6;
+export const DEMO_STATE_VERSION = 7;
 
 function isoDate(offsetDays: number, from = new Date()): string {
   const d = new Date(from);
@@ -76,6 +76,9 @@ export const demoPatient: Patient = {
   address: { street: 'Lindelaan 14', postalCode: '7411 AB', city: 'Deventer' },
   phone: '06 12345678',
   email: 'j.devries@voorbeeld.nl',
+  // Fictief: geldig opgebouwd test-IBAN (bankcode TEST bestaat niet) en fictieve BSN-cijfers
+  iban: 'NL13 TEST 0123 4567 89',
+  bsnLast4: '9872',
 };
 
 export const DEVICE_CONCENTRATOR = 'dev-con-01';
