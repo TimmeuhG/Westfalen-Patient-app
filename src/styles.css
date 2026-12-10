@@ -2492,3 +2492,56 @@ h2 {
 .login-page {
   overflow-x: hidden;
 }
+
+/* ---------- Tellerstand uit foto (OCR) ---------- */
+
+.ocr-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #f4f6f9;
+  border: 1px solid var(--line);
+}
+.ocr-box[role='status']:has(.spinner) {
+  flex-direction: row;
+  align-items: center;
+}
+.ocr-box p {
+  margin: 0;
+}
+.ocr-found {
+  background: var(--blue-50);
+  border-color: var(--blue-100);
+}
+.ocr-found.is-accepted {
+  background: var(--green-50);
+  border-color: #b9dfc5;
+}
+.ocr-label {
+  font-weight: 650;
+  color: var(--grey-700);
+}
+.ocr-value {
+  font-size: 1.9rem;
+  font-weight: 800;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+.ocr-warn {
+  color: var(--amber-800);
+  font-weight: 600;
+}
+.ocr-done {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--green-700);
+  font-weight: 700;
+}
+.ocr-none {
+  background: var(--amber-50);
+  border-color: #f1d9a6;
+  color: var(--amber-800);
+}
