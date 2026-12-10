@@ -1,6 +1,8 @@
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Layout } from './components/Layout';
+import { RequireLogin } from './components/Session';
+import { LoginScreen } from './screens/LoginScreen';
 import { DataProvider } from './data/DataContext';
 import { AccessoriesScreen } from './screens/AccessoriesScreen';
 import { AppointmentsScreen } from './screens/AppointmentsScreen';
@@ -18,7 +20,14 @@ export function App() {
       <DataProvider>
         <HashRouter>
           <Routes>
-            <Route element={<Layout />}>
+            <Route path="inloggen" element={<LoginScreen />} />
+            <Route
+              element={
+                <RequireLogin>
+                  <Layout />
+                </RequireLogin>
+              }
+            >
               <Route index element={<HomeScreen />} />
               <Route path="afspraken" element={<AppointmentsScreen />} />
               <Route path="afspraken/:id" element={<VisitDetailScreen />} />

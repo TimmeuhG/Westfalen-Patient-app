@@ -12,6 +12,11 @@ export default defineConfig({
     trace: 'off',
     locale: 'nl-NL',
     timezoneId: 'Europe/Amsterdam',
+    // Tests starten ingelogd als demopatiënt; tests/inloggen.spec.ts test de inlogpagina zelf.
+    storageState: {
+      cookies: [],
+      origins: [{ origin: 'http://localhost:5173', localStorage: [{ name: 'westfalen-demo-sessie', value: '1' }] }],
+    },
     launchOptions: executablePath ? { executablePath } : {},
   },
   projects: [
