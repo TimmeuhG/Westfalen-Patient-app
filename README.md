@@ -136,6 +136,14 @@ Huisstijl afgeleid van westfalenmedical.nl (december 2026): Westfalen-rood `#DA0
 - Vaste navigatie onderaan op mobiel en tablet, zijbalk op desktop.
 - Eenvoudig Nederlands met u-vorm.
 
+## Tellerstand uit een foto lezen
+
+Na het maken van een foto leest de app de stand uit en stelt die voor ("Op de foto lezen wij: …"). De patiënt bevestigt of vult zelf in; er wordt nooit iets verstuurd zonder controle. Bij lage zekerheid, of als de ingevulde stand afwijkt van de foto, krijgt de patiënt een waarschuwing.
+
+- Nu: OCR in de browser met [Tesseract.js](https://github.com/naptha/tesseract.js), alleen cijfers. De bestanden worden zelf gehost (`scripts/copy-ocr-assets.mjs` kopieert ze bij `npm run dev`/`build` naar `public/ocr`), dus de foto verlaat het apparaat niet.
+- Beperking: werkt goed op scherpe, rechte foto's; lcd-cijfers met weinig contrast of schuine foto's worden vaak niet herkend.
+- Later: vervang de herkenner via de interface `MeterReadingRecognizer` (`src/ocr/`) door een backend met een vision-model, bijvoorbeeld Claude. Een API-sleutel hoort dan op de server, niet in de app.
+
 ## Visuele poetsronde (voor / na)
 
 - Startscherm: vier gelijke tegels met korte uitleg in plaats van twee grote rode blokken.

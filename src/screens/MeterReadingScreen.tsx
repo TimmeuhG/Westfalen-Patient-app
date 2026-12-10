@@ -1,4 +1,5 @@
 import { useRef, useState, type FormEvent } from 'react';
+import { getMeterRecognizer, LOW_CONFIDENCE, type RecognitionResult } from '../ocr/MeterReadingRecognizer';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Icon } from '../components/Icon';
 import { PhotoPicker } from '../components/PhotoPicker';
@@ -121,6 +122,34 @@ function MeterFlow({ device, multiple }: { device: Device; multiple: boolean }) 
   const [value, setValue] = useState('');
   const [date, setDate] = useState(today);
   const [photo, setPhoto] = useState<string | null>(null);
+  const [ocr, setOcr] = useState<{ status: 'idle' | 'busy' | 'done' | 'error'; result?: RecognitionResult; accepted?: boolean; dismissed?: boolean }>({
+    status: 'idle',
+  });
+  const ocrRun = useRef(0);
+
+  async function onPhoto(next: string | null) {
+    setPhoto(next);
+    const run = ++ocrRun.current;
+    if (!next) {
+      setOcr({ status: 'idle' });
+      return;
+    }
+    setOcr({ status: 'busy' });
+    try {
+      const result = await getMeterRecognizer().recognize(next);
+      if (run === ocrRun.current) setOcr({ status: 'done', result });
+    } catch {
+      if (run === ocrRun.current) setOcr({ status: 'error' });
+    }
+  }
+
+  function acceptOcr() {
+    if (ocr.result?.value == null) return;
+    setValue(String(ocr.result.value).replace('.', ','));
+    setErrors((er) => ({ ...er, hours: null }));
+    setOcr((o) => ({ ...o, accepted: true }));
+    document.getElementById('hours')?.focus();
+  }
   const [errors, setErrors] = useState<{ hours?: string | null; date?: string | null }>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [step, setStep] = useState<Step>('form');
@@ -161,6 +190,7 @@ function MeterFlow({ device, multiple }: { device: Device; multiple: boolean }) 
       setValue('');
       setDate(today);
       setPhoto(null);
+      setOcr({ status: 'idle' });
       refresh();
     } catch (e) {
       setSubmitError(errorMessage(e));
@@ -308,6 +338,11 @@ function MeterFlow({ device, multiple }: { device: Device; multiple: boolean }) 
               <dd>{photo ? <img className="photo-thumb" src={photo} alt="Uw foto van het display" /> : 'Geen foto'}</dd>
             </div>
           </dl>
+          {ocr.result?.value != null && photo && Math.abs(ocr.result.value - draft.hours) > 0.001 && (
+            <p className="ocr-warn">
+              Let op: op de foto lazen wij {formatHours(ocr.result.value)}. Kijk of uw stand klopt.
+            </p>
+          )}
           {draft.confirmedLower && (
             <p className="subtle">U heeft bevestigd dat deze stand lager is dan de vorige stand.</p>
           )}
@@ -327,6 +362,50 @@ function MeterFlow({ device, multiple }: { device: Device; multiple: boolean }) 
 
       {step === 'form' && (
         <form className="card stack-sm" onSubmit={onSubmit} noValidate aria-label="Tellerstand invullen">
+          <PhotoPicker
+            id="meterPhoto"
+            label="Foto van het display"
+            hint="Houd de telefoon recht voor het display, zo dichtbij dat het getal goed te zien is. De app leest de stand dan voor u uit. U controleert het getal daarna zelf."
+            value={photo}
+            onChange={onPhoto}
+          />
+          {ocr.status === 'busy' && (
+            <div className="ocr-box" role="status">
+              <span className="spinner" aria-hidden="true" />
+              <p>De app leest de stand uit de foto…</p>
+            </div>
+          )}
+          {ocr.status === 'done' && ocr.result?.value != null && !ocr.dismissed && (
+            <div className={`ocr-box ocr-found${ocr.accepted ? ' is-accepted' : ''}`} role="status">
+              <div>
+                <p className="ocr-label">Op de foto lezen wij:</p>
+                <p className="ocr-value">{formatHours(ocr.result.value)}</p>
+                {ocr.result.confidence < LOW_CONFIDENCE && (
+                  <p className="ocr-warn">Wij weten het niet zeker. Vergelijk het getal goed met het display.</p>
+                )}
+              </div>
+              {ocr.accepted ? (
+                <p className="ocr-done">
+                  <Icon name="check" size={22} /> Ingevuld. Controleer het getal hieronder.
+                </p>
+              ) : (
+                <div className="button-row">
+                  <button type="button" className="btn btn-primary" onClick={acceptOcr}>
+                    <Icon name="check" />
+                    Ja, dit getal invullen
+                  </button>
+                  <button type="button" className="btn btn-ghost" onClick={() => setOcr((o) => ({ ...o, dismissed: true }))}>
+                    Nee, ik vul zelf in
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+          {(ocr.status === 'error' || (ocr.status === 'done' && ocr.result?.value == null)) && (
+            <div className="ocr-box ocr-none" role="status">
+              <p>Wij konden de stand niet lezen op deze foto. Vul het getal zelf in, of maak een scherpere foto.</p>
+            </div>
+          )}
           <Field
             id="hours"
             label="Huidige tellerstand"
@@ -366,13 +445,6 @@ function MeterFlow({ device, multiple }: { device: Device; multiple: boolean }) 
               aria-describedby={describedBy('readingDate', false, errors.date)}
             />
           </Field>
-          <PhotoPicker
-            id="meterPhoto"
-            label="Foto van het display"
-            hint="Maak een foto van de teller. Dan kunnen wij de stand controleren als er iets niet klopt."
-            value={photo}
-            onChange={setPhoto}
-          />
           <button type="submit" className="btn btn-primary btn-block">
             Verder
             <Icon name="arrow-right" />
