@@ -1,7 +1,8 @@
-import { useEffect } from 'react';
-import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useData } from '../data/DataContext';
 import { Icon, type IconName } from './Icon';
+import { TopBarProvider, useTopBarState } from './TopBar';
 
 const navItems: { to: string; label: string; icon: IconName; end?: boolean }[] = [
   { to: '/', label: 'Start', icon: 'home', end: true },
@@ -10,47 +11,119 @@ const navItems: { to: string; label: string; icon: IconName; end?: boolean }[] =
   { to: '/profiel', label: 'Profiel', icon: 'user' },
 ];
 
+type ViewMode = 'app' | 'portaal';
+const VIEW_KEY = 'westfalen-view-mode';
+
+/** Weergave op grote schermen: app in telefoonframe of volledig portaal. Keuze wordt onthouden. */
+function useViewMode(): [ViewMode, (v: ViewMode) => void] {
+  const [view, setView] = useState<ViewMode>(() => (localStorage.getItem(VIEW_KEY) === 'portaal' ? 'portaal' : 'app'));
+  return [
+    view,
+    (v) => {
+      localStorage.setItem(VIEW_KEY, v);
+      setView(v);
+    },
+  ];
+}
+
 export function Layout() {
+  return (
+    <TopBarProvider>
+      <AppShell />
+    </TopBarProvider>
+  );
+}
+
+/**
+ * App-schil: vaste bovenbalk, eigen scrollgebied en vaste tabbalk, zoals een app op de telefoon.
+ * Op grote schermen staat de app in een telefoonframe.
+ */
+function AppShell() {
   const { pathname } = useLocation();
+  const navigate = useNavigate();
   const { demo } = useData();
+  const { title, back } = useTopBarState();
+  const mainRef = useRef<HTMLElement>(null);
+  const [scrolled, setScrolled] = useState(false);
+  const [view, setView] = useViewMode();
+
   useEffect(() => {
-    window.scrollTo(0, 0);
+    mainRef.current?.scrollTo({ top: 0 });
+    setScrolled(false);
   }, [pathname]);
 
   return (
-    <div className="app">
-      <a href="#main" className="skip-link">
-        Direct naar de inhoud
-      </a>
-      <header className="app-header">
-        <div className="brand">
-          <span className="brand-mark" aria-hidden="true">
-            W
-          </span>
-          <span>
-            <span className="brand-name">Westfalen Medical</span>
-            <span className="brand-sub">Mijn zuurstofzorg</span>
-          </span>
-        </div>
-        {demo && <span className="demo-flag">Demo · fictieve gegevens</span>}
-      </header>
+    <div className={`device-stage view-${view}`}>
+      <div className="view-switch" role="group" aria-label="Weergave voor de demo">
+        <button type="button" aria-pressed={view === 'app'} onClick={() => setView('app')}>
+          <Icon name="device" size={22} />
+          App
+        </button>
+        <button type="button" aria-pressed={view === 'portaal'} onClick={() => setView('portaal')}>
+          <Icon name="list" size={22} />
+          Portaal
+        </button>
+      </div>
+      <div className="app">
+        <a href="#main" className="skip-link">
+          Direct naar de inhoud
+        </a>
+        <header className={`app-bar${scrolled ? ' is-scrolled' : ''}`}>
+          {back ? (
+            <>
+              <button type="button" className="app-bar-back" onClick={() => navigate(back)}>
+                <Icon name="chevron-left" size={28} />
+                Terug
+              </button>
+              <span className="app-bar-title" aria-hidden="true">
+                {title}
+              </span>
+              <span className="app-bar-spacer" />
+            </>
+          ) : (
+            <>
+              <div className="brand">
+                <span className="brand-mark" aria-hidden="true">
+                  W
+                </span>
+                <span className="brand-name">{scrolled && title ? title : 'Westfalen Medical'}</span>
+              </div>
+              {demo && <span className="demo-flag">Demo</span>}
+            </>
+          )}
+        </header>
 
-      <nav className="main-nav" aria-label="Hoofdmenu">
-        <ul>
-          {navItems.map((item) => (
-            <li key={item.to}>
-              <NavLink to={item.to} end={item.end} className={({ isActive }) => (isActive ? 'active' : undefined)}>
-                <Icon name={item.icon} size={28} />
-                <span>{item.label}</span>
-              </NavLink>
-            </li>
-          ))}
-        </ul>
-      </nav>
+        <main
+          id="main"
+          ref={mainRef}
+          className="app-main"
+          onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 56)}
+        >
+          <div className="screen" key={pathname}>
+            <Outlet />
+          </div>
+        </main>
 
-      <main id="main" className="app-main">
-        <Outlet />
-      </main>
+        <nav className="tab-bar" aria-label="Hoofdmenu">
+          <ul>
+            {navItems.map((item) => (
+              <li key={item.to}>
+                <NavLink to={item.to} end={item.end} className={({ isActive }) => (isActive ? 'active' : undefined)}>
+                  <span className="tab-icon">
+                    <Icon name={item.icon} size={26} />
+                  </span>
+                  <span className="tab-label">{item.label}</span>
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+      <aside className="stage-note" aria-hidden="true">
+        <p className="stage-title">Westfalen Medical · Mijn zuurstofzorg</p>
+        <p>Demo van de patiëntenapp met fictieve gegevens.</p>
+        <p>Open deze pagina op uw telefoon en kies ‘Zet op beginscherm’ om de app te installeren.</p>
+      </aside>
     </div>
   );
 }

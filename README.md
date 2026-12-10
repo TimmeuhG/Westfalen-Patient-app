@@ -113,6 +113,16 @@ Een koppeling maken:
 
 Aandachtspunten voor productie: authenticatie (bijv. DigiD of eigen inlog), AVG/NEN 7510 rond medische gegevens, logging, en een echte statusflow voor aanvragen en wijzigingen.
 
+## App-weergave en portaal
+
+- Op de telefoon gedraagt de site zich als een app: vaste bovenbalk met ‘Terug’, eigen scrollgebied, tabbalk onderin met veilige marges voor de notch en het thuisbalkje, en schermovergangen (uit bij ‘beweging verminderen’).
+- **Installeerbaar (PWA):** `manifest.webmanifest`, app-iconen in `public/icons/` en een service worker (`public/sw.js`, alleen in de productiebuild). Onder Profiel staat uitleg ‘Zet de app op uw beginscherm’.
+- **Demo op laptop:** rechtsboven staat een schakelaar **App / Portaal**. ‘App’ toont de app in een telefoonframe, ‘Portaal’ de volledige laptopweergave met navigatie links. De keuze wordt onthouden.
+
+| App op telefoon | Laptop: app | Laptop: portaal |
+|---|---|---|
+| ![](docs/screenshots/18-app-start.png) | ![](docs/screenshots/19-desktop-app.png) | ![](docs/screenshots/20-desktop-portaal.png) |
+
 ## Afbeeldingen van apparatuur
 
 De mobiele concentrator (Inogen Rove 6) gebruikt de foto van westfalenmedical.nl, met toestemming van Westfalen Medical. Laadt die foto niet, dan valt de app terug op de illustratie (`fallbackSrc`). Voor de overige producten staat op westfalenmedical.nl geen productfoto; daarvoor gebruikt de app eigen SVG-illustraties in `public/img/apparatuur/`. Vervangen kan zonder codewijziging: zet een foto met dezelfde bestandsnaam in die map, of geef in `src/data/demo/seed.ts` (later: de productcatalogus) een ander `image.src` op. Dat mag ook een volledige URL zijn.
