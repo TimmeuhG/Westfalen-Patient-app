@@ -42,6 +42,23 @@ function DeviceCard({ device }: { device: Device }) {
           </dd>
         </div>
       </dl>
+      {device.tips && device.tips.length > 0 && (
+        <details className="disclosure device-tips">
+          <summary>
+            <Icon name="book" size={26} />
+            Uitleg bij dit apparaat
+          </summary>
+          <ul className="tips-list">
+            {device.tips.map((t) => (
+              <li key={t.title}>
+                <h3 className="tip-title">{t.title}</h3>
+                <p>{t.text}</p>
+              </li>
+            ))}
+          </ul>
+          <p className="subtle">Lees ook de gebruiksaanwijzing van uw apparaat. Twijfelt u? Bel ons.</p>
+        </details>
+      )}
       <div className="button-row">
         <Link to={`/apparatuur/${device.id}/tellerstand`} className="btn btn-primary">
           <Icon name="meter" />

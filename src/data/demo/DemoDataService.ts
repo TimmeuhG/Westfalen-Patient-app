@@ -3,6 +3,7 @@ import { formatAddress } from '../format';
 import {
   DataError,
   type AccessoryRequest,
+  type CallbackRequest,
   type ChangeRequest,
   type ContactQuestion,
   type MeterReading,
@@ -87,6 +88,12 @@ export class DemoDataService implements DataService {
       if (c.field === 'email') this.state.patient.email = c.newValue;
       n++;
     }
+    for (const c of this.state.callbacks) {
+      if (c.status === 'ontvangen') {
+        c.status = 'gebeld';
+        n++;
+      }
+    }
     for (const r of this.state.accessoryRequests) {
       if (r.status === 'aanvraag_ontvangen') {
         r.status = 'in_behandeling';
@@ -132,6 +139,18 @@ export class DemoDataService implements DataService {
         if (!a) throw new DataError('Deze afspraak is niet gevonden. Misschien is deze verwijderd.', 'not_found');
         return a;
       }),
+
+    submitFeedback: (id: string, input: { rating: 'goed' | 'gaat_wel' | 'niet_goed'; comment: string }) =>
+      this.run(() => {
+        const a = this.state.appointments.find((x) => x.id === id);
+        if (!a) throw new DataError('Deze afspraak is niet gevonden.', 'not_found');
+        if (a.status !== 'afgerond')
+          throw new DataError('U kunt pas een reactie geven als het bezoek is afgerond.', 'validation');
+        if (a.feedback) return a; // al ontvangen: niet dubbel registreren
+        a.feedback = { rating: input.rating, comment: input.comment.trim(), submittedAt: new Date().toISOString() };
+        this.save();
+        return a;
+      }),
   };
 
   devices = {
@@ -162,6 +181,7 @@ export class DemoDataService implements DataService {
           submittedAt: new Date().toISOString(),
           reference: this.nextId('TS'),
           confirmedLower: input.confirmedLower,
+          photo: input.photo ?? null,
         };
         this.state.meterReadings.push(reading);
         this.state.submissionKeys[input.idempotencyKey] = reading.id;
@@ -208,7 +228,7 @@ export class DemoDataService implements DataService {
     listQuestions: () =>
       this.run(() => [...this.state.questions].sort((a, b) => b.createdAt.localeCompare(a.createdAt))),
 
-    submitQuestion: (input: { subject: ContactQuestion['subject']; message: string }) =>
+    submitQuestion: (input: { subject: ContactQuestion['subject']; message: string; photo?: string | null }) =>
       this.run(() => {
         const q: ContactQuestion = {
           id: crypto.randomUUID(),
@@ -217,10 +237,31 @@ export class DemoDataService implements DataService {
           message: input.message.trim(),
           createdAt: new Date().toISOString(),
           status: 'ontvangen',
+          photo: input.photo ?? null,
         };
         this.state.questions.push(q);
         this.save();
         return q;
+      }),
+
+    listCallbacks: () =>
+      this.run(() => [...this.state.callbacks].sort((a, b) => b.createdAt.localeCompare(a.createdAt))),
+
+    requestCallback: (input: { phone: string; dayPart: CallbackRequest['dayPart'] }) =>
+      this.run(() => {
+        if (this.state.callbacks.some((c) => c.status === 'ontvangen'))
+          throw new DataError('U heeft al gevraagd om teruggebeld te worden. Wij bellen u zo snel mogelijk.', 'conflict');
+        const c: CallbackRequest = {
+          id: crypto.randomUUID(),
+          reference: this.nextId('TB'),
+          phone: input.phone.trim(),
+          dayPart: input.dayPart,
+          createdAt: new Date().toISOString(),
+          status: 'ontvangen',
+        };
+        this.state.callbacks.push(c);
+        this.save();
+        return c;
       }),
   };
 

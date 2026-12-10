@@ -3,13 +3,16 @@ import type {
   AccessoryRequest,
   Appointment,
   ChangeRequest,
+  CallbackRequest,
   ContactQuestion,
   Device,
   MeterReading,
   NewAccessoryRequest,
+  NewCallbackRequest,
   NewChangeRequest,
   NewContactQuestion,
   NewMeterReading,
+  NewVisitFeedback,
   Patient,
 } from './types';
 
@@ -23,6 +26,8 @@ import type {
 export interface AppointmentService {
   listAppointments(): Promise<Appointment[]>;
   getAppointment(id: string): Promise<Appointment>;
+  /** Tevredenheid na een afgerond bezoek; één keer per bezoek */
+  submitFeedback(id: string, input: NewVisitFeedback): Promise<Appointment>;
 }
 
 export interface DeviceService {
@@ -40,6 +45,8 @@ export interface OrderService {
 export interface ContactService {
   listQuestions(): Promise<ContactQuestion[]>;
   submitQuestion(input: NewContactQuestion): Promise<ContactQuestion>;
+  listCallbacks(): Promise<CallbackRequest[]>;
+  requestCallback(input: NewCallbackRequest): Promise<CallbackRequest>;
 }
 
 export interface PatientService {

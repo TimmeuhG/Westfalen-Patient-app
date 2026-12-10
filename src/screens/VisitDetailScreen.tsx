@@ -1,6 +1,7 @@
 import { useParams } from 'react-router-dom';
 import { appointmentStatusTone } from '../components/AppointmentCard';
 import { Icon } from '../components/Icon';
+import { VisitFeedback } from '../components/VisitFeedback';
 import { Badge, CallButton, ErrorState, InfoNote, Loading, PageHeader } from '../components/ui';
 import { useAsync } from '../data/DataContext';
 import {
@@ -159,6 +160,8 @@ export function VisitDetailScreen() {
           <p>{v.description}</p>
         </section>
       )}
+
+      {done && <VisitFeedback visit={v} />}
 
       <section className="card call-card" aria-labelledby="visit-call-heading">
         <h2 id="visit-call-heading" className="h3">

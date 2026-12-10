@@ -136,6 +136,19 @@ Huisstijl afgeleid van westfalenmedical.nl (december 2026): Westfalen-rood `#DA0
 - Vaste navigatie onderaan op mobiel en tablet, zijbalk op desktop.
 - Eenvoudig Nederlands met u-vorm.
 
+## Service-verbeteringen
+
+Toegevoegd na een vergelijking met de apps van andere zuurstofleveranciers:
+
+- **Foto van de teller meesturen** bij de tellerstand (niet verplicht), zodat de backoffice kan controleren. Ook een foto bij een vraag via Contact.
+- **"Hoe was het bezoek?"** met drie grote smileys na een afgerond monteursbezoek, op het startscherm en bij het bezoek.
+- **Uitleg per apparaat** (voorbeeldteksten): plaatsing, filter, accu, reizen.
+- **"Bel mij terug"** met voorkeur voor ochtend of middag. "Backoffice verwerken" in de demo-instellingen zet het verzoek op gebeld.
+
+| Hoe was het bezoek? | Foto van de teller | Uitleg per apparaat | Bel mij terug |
+|---|---|---|---|
+| ![](docs/screenshots/21-bezoek-smileys.png) | ![](docs/screenshots/22-tellerstand-foto.png) | ![](docs/screenshots/23-uitleg-apparaat.png) | ![](docs/screenshots/24-terugbellen.png) |
+
 ## Seniorvriendelijk ontwerp (voor / na)
 
 - Grotere basistekst (19px) met knop **AA** rechtsboven: normaal, groot, extra groot (onthouden op het apparaat).
