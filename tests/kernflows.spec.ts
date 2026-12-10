@@ -36,20 +36,20 @@ test('1. afspraak bekijken', async ({ page }) => {
 
 test('3. accessoire aanvragen', async ({ page }) => {
   await page.getByRole('link', { name: /Accessoires bestellen/ }).click();
-  await expect(page.getByRole('heading', { name: 'Passend bij: Zuurstofconcentrator (thuis)' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Passend bij: Stationaire zuurstofconcentrator' })).toBeVisible();
 
   // Niets gekozen → melding
   await page.getByRole('button', { name: 'Verder naar controleren' }).click();
   await expect(page.getByText('Kies eerst minimaal één accessoire')).toBeVisible();
 
-  const plus = page.getByRole('button', { name: 'Eén Neusbril (zuurstofbril) meer' });
+  const plus = page.getByRole('button', { name: 'Eén Neusbril meer' });
   await plus.click();
   await plus.click();
-  await expect(page.getByRole('status', { name: 'Aantal Neusbril (zuurstofbril)' })).toHaveText('2');
+  await expect(page.getByRole('status', { name: 'Aantal Neusbril' })).toHaveText('2');
   await page.getByRole('button', { name: 'Verder naar controleren' }).click();
 
   const review = page.getByRole('region', { name: 'Controleer uw aanvraag' });
-  await expect(review).toContainText('2 × Neusbril (zuurstofbril)');
+  await expect(review).toContainText('2 × Neusbril');
   await expect(review).toContainText('Lindelaan 14');
 
   await review.getByRole('button', { name: 'Aanvraag bevestigen' }).click();
@@ -66,7 +66,7 @@ test('3. accessoire aanvragen', async ({ page }) => {
   const overview = page.getByRole('region', { name: 'Mijn aanvragen' });
   const req = overview.getByRole('article', { name: `Aanvraag ${number}` });
   await expect(req).toContainText('Aanvraag ontvangen');
-  await expect(req).toContainText('2 × Neusbril (zuurstofbril)');
+  await expect(req).toContainText('2 × Neusbril');
 });
 
 test('4. vraag stellen via het contactformulier', async ({ page }) => {

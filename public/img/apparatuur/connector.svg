@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="Illustratie slangkoppelstuk">
+  <rect width="240" height="240" fill="#f4f5f7"/>
+  <path d="M20 120 L82 120" stroke="#7fb8e0" stroke-width="10" stroke-linecap="round"/>
+  <path d="M158 120 L220 120" stroke="#7fb8e0" stroke-width="10" stroke-linecap="round"/>
+  <path d="M78 108 L100 100 L100 140 L78 132 Z" fill="#ffffff" stroke="#3d4750" stroke-width="4" stroke-linejoin="round"/>
+  <rect x="100" y="96" width="40" height="48" rx="6" fill="#e9ecef" stroke="#3d4750" stroke-width="4"/>
+  <path d="M162 108 L140 100 L140 140 L162 132 Z" fill="#ffffff" stroke="#3d4750" stroke-width="4" stroke-linejoin="round"/>
+  <g stroke="#9aa3ad" stroke-width="3"><line x1="110" y1="100" x2="110" y2="140"/><line x1="120" y1="100" x2="120" y2="140"/><line x1="130" y1="100" x2="130" y2="140"/></g>
+</svg>

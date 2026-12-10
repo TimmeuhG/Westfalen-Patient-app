@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="Illustratie neusbril">
+  <rect width="240" height="240" fill="#f4f5f7"/>
+  <path d="M120 70 C 60 70, 40 120, 70 160 C 85 180, 105 186, 120 200 C 135 186, 155 180, 170 160 C 200 120, 180 70, 120 70 Z" fill="none" stroke="#7fb8e0" stroke-width="6"/>
+  <rect x="96" y="62" width="48" height="16" rx="8" fill="#bfe0f5" stroke="#3d4750" stroke-width="3"/>
+  <rect x="106" y="48" width="8" height="18" rx="4" fill="#bfe0f5" stroke="#3d4750" stroke-width="3"/>
+  <rect x="126" y="48" width="8" height="18" rx="4" fill="#bfe0f5" stroke="#3d4750" stroke-width="3"/>
+  <rect x="112" y="196" width="16" height="12" rx="3" fill="#ffffff" stroke="#3d4750" stroke-width="3"/>
+  <path d="M120 208 L120 228" stroke="#7fb8e0" stroke-width="6" stroke-linecap="round"/>
+</svg>

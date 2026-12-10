@@ -9,6 +9,7 @@ import {
   InfoNote,
   Loading,
   PageHeader,
+  ProductImage,
   Success,
   type BadgeTone,
 } from '../components/ui';
@@ -60,8 +61,11 @@ export function AccessoriesScreen() {
                     checked={d.id === device.id}
                     onChange={() => setParams({ apparaat: d.id }, { replace: true })}
                   />
-                  <Icon name="device" />
-                  {d.name}
+                  <ProductImage image={d.image} size="sm" />
+                  <span>
+                    {d.name}
+                    <span className="subtle option-sub">{d.model}</span>
+                  </span>
                 </label>
               ))}
             </fieldset>
@@ -215,6 +219,10 @@ function OrderFlow({ device }: { device: Device }) {
   return (
     <section className="stack-sm" aria-labelledby="acc-heading">
       <h2 id="acc-heading">Passend bij: {device.name}</h2>
+      <p className="subtle">
+        Deze producten vallen onder de vergoede zorg, als u voldoet aan de richtlijnen van uw zorgverzekeraar. Extra
+        accu's en comfortartikelen, zoals neusgel, koopt u in de webshop van Westfalen Medical.
+      </p>
       {items.length === 0 ? (
         <EmptyState icon="box" title="Voor dit apparaat zijn geen accessoires te bestellen" />
       ) : (
@@ -223,7 +231,8 @@ function OrderFlow({ device }: { device: Device }) {
             const n = qty[a.id] ?? 0;
             return (
               <li key={a.id} className={`card accessory${n > 0 ? ' card-highlight' : ''}`}>
-                <div>
+                <ProductImage image={a.image} size="md" />
+                <div className="accessory-text">
                   <h3 id={`acc-${a.id}`}>{a.name}</h3>
                   <p>{a.description}</p>
                   <p className="subtle">Maximaal {a.maxQuantity} per aanvraag</p>

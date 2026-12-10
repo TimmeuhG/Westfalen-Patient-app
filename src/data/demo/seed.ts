@@ -31,7 +31,7 @@ export interface DemoState {
   counter: number;
 }
 
-export const DEMO_STATE_VERSION = 2;
+export const DEMO_STATE_VERSION = 3;
 
 function isoDate(offsetDays: number, from = new Date()): string {
   const d = new Date(from);
@@ -93,19 +93,30 @@ export function createDemoState(scenario: DemoScenario = 'standaard'): DemoState
   };
   if (scenario === 'leeg') return base;
 
+  // Apparatuur zoals Westfalen Medical die levert (zie westfalenmedical.nl, 'Onderweg met zuurstof').
+  // Serienummers zijn fictief.
   base.devices = [
     {
       id: DEVICE_CONCENTRATOR,
-      name: 'Zuurstofconcentrator (thuis)',
-      model: 'AeroHome 5 (demo)',
+      name: 'Stationaire zuurstofconcentrator',
+      model: 'Concentrator voor thuis, op netstroom',
       serialNumber: 'DEMO-CON-204518',
+      kind: 'stationair',
+      summary: 'Haalt zuurstof uit de lucht in huis. Staat vast op één plek en werkt op het stopcontact.',
+      image: {
+        src: 'img/apparatuur/stationaire-concentrator.svg',
+        alt: 'Stationaire zuurstofconcentrator met display',
+      },
       nextMaintenanceDate: workday(5),
     },
     {
       id: DEVICE_PORTABLE,
-      name: 'Draagbare zuurstofconcentrator',
-      model: 'AeroGo mini (demo)',
+      name: 'Mobiele zuurstofconcentrator',
+      model: 'Inogen Rove 6',
       serialNumber: 'DEMO-POR-883072',
+      kind: 'mobiel',
+      summary: 'Draagbaar apparaat voor onderweg. Werkt op een oplaadbare accu en geeft zuurstof bij elke inademing.',
+      image: { src: 'img/apparatuur/mobiele-concentrator.svg', alt: 'Mobiele zuurstofconcentrator in een draagtas' },
       nextMaintenanceDate: null,
     },
   ];
@@ -147,7 +158,7 @@ export function createDemoState(scenario: DemoScenario = 'standaard'): DemoState
       timeSlot: null,
       status: 'gewijzigd',
       completedAt: null,
-      description: 'Jaarlijkse controle van uw draagbare concentrator en de accu.',
+      description: 'Jaarlijkse controle van uw mobiele concentrator en de accu.',
       deviceId: DEVICE_PORTABLE,
       visitAddress: home,
       previous: { date: movedFrom, timeSlot: { from: '13:00', to: '15:00' } },
@@ -235,53 +246,54 @@ export function createDemoState(scenario: DemoScenario = 'standaard'): DemoState
 }
 
 /** Vaste catalogus van accessoires (fictief). */
+/**
+ * Accessoires die vallen onder de vergoede zorg (zie westfalenmedical.nl, 'Bestelling zuurstof').
+ * Comfortartikelen en extra accu's lopen via de webshop van Westfalen Medical.
+ */
 export const accessoryCatalog: Accessory[] = [
   {
     id: 'acc-neusbril',
-    name: 'Neusbril (zuurstofbril)',
-    description: 'Zachte neusbril met slangetje van 2 meter. Vervang deze elke 2 tot 4 weken.',
+    name: 'Neusbril',
+    description: 'Zacht slangetje met twee neusstukjes. Wij adviseren de neusbril één keer per week te vervangen.',
     deviceIds: [DEVICE_CONCENTRATOR, DEVICE_PORTABLE],
-    maxQuantity: 6,
+    maxQuantity: 8,
     unit: 'stuk',
+    image: { src: 'img/apparatuur/neusbril.svg', alt: 'Neusbril' },
   },
   {
-    id: 'acc-slang-7',
-    name: 'Verlengslang 7,5 meter',
-    description: 'Zuurstofslang om vrij door uw huis te bewegen. Inclusief koppelstuk.',
+    id: 'acc-slang',
+    name: 'Zuurstofslang',
+    description: 'Verlengslang tussen apparaat en neusbril, zodat u vrij door uw huis kunt lopen.',
     deviceIds: [DEVICE_CONCENTRATOR],
     maxQuantity: 2,
     unit: 'stuk',
+    image: { src: 'img/apparatuur/zuurstofslang.svg', alt: 'Opgerolde zuurstofslang' },
   },
   {
-    id: 'acc-bevochtiger',
-    name: 'Bevochtigerpot',
-    description: 'Maakt de zuurstof vochtiger, zodat uw neus minder uitdroogt.',
+    id: 'acc-connector',
+    name: 'Connector',
+    description: 'Koppelstuk om twee zuurstofslangen aan elkaar te maken.',
+    deviceIds: [DEVICE_CONCENTRATOR],
+    maxQuantity: 4,
+    unit: 'stuk',
+    image: { src: 'img/apparatuur/connector.svg', alt: 'Koppelstuk voor zuurstofslangen' },
+  },
+  {
+    id: 'acc-masker',
+    name: 'Zuurstofmasker',
+    description: 'Masker over neus en mond. Alleen als uw arts dit heeft voorgeschreven.',
     deviceIds: [DEVICE_CONCENTRATOR],
     maxQuantity: 2,
     unit: 'stuk',
-  },
-  {
-    id: 'acc-filter',
-    name: 'Stoffilters (set van 2)',
-    description: 'Vervangende filters voor de luchtinlaat. Spoel het filter wekelijks uit.',
-    deviceIds: [DEVICE_CONCENTRATOR],
-    maxQuantity: 2,
-    unit: 'set',
+    image: { src: 'img/apparatuur/zuurstofmasker.svg', alt: 'Zuurstofmasker' },
   },
   {
     id: 'acc-draagtas',
     name: 'Draagtas',
-    description: 'Stevige schoudertas voor uw draagbare concentrator.',
+    description: 'Schoudertas voor uw mobiele concentrator, ter vervanging van een versleten tas.',
     deviceIds: [DEVICE_PORTABLE],
     maxQuantity: 1,
     unit: 'stuk',
-  },
-  {
-    id: 'acc-autolader',
-    name: 'Autolader',
-    description: 'Laadt het apparaat op via de sigarettenaansteker van de auto.',
-    deviceIds: [DEVICE_PORTABLE],
-    maxQuantity: 1,
-    unit: 'stuk',
+    image: { src: 'img/apparatuur/draagtas.svg', alt: 'Draagtas voor de mobiele concentrator' },
   },
 ];

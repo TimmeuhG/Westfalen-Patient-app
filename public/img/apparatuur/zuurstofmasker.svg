@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="Illustratie zuurstofmasker">
+  <rect width="240" height="240" fill="#f4f5f7"/>
+  <path d="M40 104 C 60 70, 180 70, 200 104" fill="none" stroke="#9aa3ad" stroke-width="4"/>
+  <path d="M120 52 C 160 56, 172 100, 168 128 C 164 158, 142 176, 120 178 C 98 176, 76 158, 72 128 C 68 100, 80 56, 120 52 Z" fill="#e8f3fb" fill-opacity="0.9" stroke="#3d4750" stroke-width="4"/>
+  <circle cx="102" cy="128" r="5" fill="#9aa3ad"/><circle cx="138" cy="128" r="5" fill="#9aa3ad"/>
+  <rect x="110" y="172" width="20" height="18" rx="4" fill="#ffffff" stroke="#3d4750" stroke-width="3"/>
+  <path d="M120 190 C 120 210, 150 214, 170 224" fill="none" stroke="#7fb8e0" stroke-width="6" stroke-linecap="round"/>
+</svg>

@@ -38,7 +38,15 @@
   --sky: #009fe3;
   --surface: #f0f0f0;
   --focus: 0 0 0 3px var(--white), 0 0 0 6px var(--navy);
-  font-family: 'Westfalen News Sans', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-family:
+    'Westfalen News Sans',
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    'Helvetica Neue',
+    Arial,
+    sans-serif;
   font-size: 18px;
   line-height: 1.5;
   color: var(--slate);
@@ -1075,4 +1083,79 @@ input[type='checkbox'] {
 }
 .disclosure[open] summary {
   margin-bottom: 10px;
+}
+
+/* ---------- Productafbeeldingen ---------- */
+
+.product-img {
+  display: block;
+  flex: none;
+  background: #f4f5f7;
+  border: 1px solid var(--grey-200);
+  object-fit: contain;
+}
+.product-img-sm {
+  width: 64px;
+  height: 64px;
+}
+.product-img-md {
+  width: 96px;
+  height: 96px;
+}
+.product-img-lg {
+  width: 120px;
+  height: 120px;
+}
+.device-hero {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  margin-bottom: 16px;
+}
+.device-hero-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.device-model {
+  font-weight: 600;
+  color: var(--ink);
+}
+.device-line-img {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+.option-sub {
+  display: block;
+  font-weight: 400;
+}
+.segmented label {
+  min-height: 80px;
+}
+.accessory {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+.accessory-text {
+  flex: 1 1 160px;
+}
+.accessory .stepper {
+  flex: 1 1 100%;
+  justify-content: flex-end;
+}
+@media (min-width: 640px) {
+  .accessory {
+    flex-wrap: nowrap;
+    align-items: center;
+  }
+  .accessory .stepper {
+    flex: none;
+  }
+}
+@media (max-width: 380px) {
+  .device-hero {
+    flex-direction: column;
+  }
 }

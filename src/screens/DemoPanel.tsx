@@ -81,7 +81,14 @@ export function DemoPanel() {
             {message}
           </p>
         )}
-        <p className="subtle">Huidige situatie: {demo.scenario === 'leeg' ? 'leeg' : demo.scenario === 'een_apparaat' ? 'één apparaat' : 'standaard demopatiënt'}</p>
+        <p className="subtle">
+          Huidige situatie:{' '}
+          {demo.scenario === 'leeg'
+            ? 'leeg'
+            : demo.scenario === 'een_apparaat'
+              ? 'één apparaat'
+              : 'standaard demopatiënt'}
+        </p>
       </div>
     </details>
   );
