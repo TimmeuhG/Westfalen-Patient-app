@@ -2545,3 +2545,54 @@ h2 {
   border-color: #f1d9a6;
   color: var(--amber-800);
 }
+
+/* ---------- Nalooprond: kleine verbeteringen ---------- */
+
+.profile-edit {
+  margin-right: 0;
+}
+/* Stappenbalk altijd direct onder de paginakop, ook als het scherm er iets tussen zet */
+.stack > .page-header {
+  order: -2;
+}
+.stack > .steps-bar {
+  order: -1;
+}
+/* Plusknop duidelijk tikbaar */
+.stepper .btn-icon:not(:disabled):last-child {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: var(--white);
+}
+.stepper .btn-icon svg {
+  stroke-width: 2.6;
+}
+.stepper .btn-icon:disabled {
+  opacity: 0.35;
+}
+/* Bezoekdetail: datumblok naast de kop */
+.visit-hero {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.visit-hero h2 {
+  margin: 0;
+}
+/* Apparaatgegevens naast elkaar op brede schermen */
+@container (min-width: 700px) {
+  .device-hero + .facts,
+  article .facts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+/* Tablet: tegels pas naast elkaar als er echt ruimte is */
+@container (min-width: 640px) and (max-width: 819px) {
+  .tile-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .tile {
+    min-height: 130px;
+  }
+}
