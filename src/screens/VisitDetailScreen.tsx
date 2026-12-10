@@ -1,5 +1,5 @@
 import { useParams } from 'react-router-dom';
-import { appointmentStatusTone } from '../components/AppointmentCard';
+import { appointmentStatusTone, DateBlock } from '../components/AppointmentCard';
 import { Icon } from '../components/Icon';
 import { VisitFeedback } from '../components/VisitFeedback';
 import { Badge, CallButton, ErrorState, InfoNote, Loading, PageHeader } from '../components/ui';
@@ -13,6 +13,7 @@ import {
   formatExpectedMonth,
   formatTimeSlot,
   formatVisitPlanning,
+  relativeDay,
 } from '../data/format';
 
 export function VisitDetailScreen() {
@@ -33,6 +34,7 @@ export function VisitDetailScreen() {
   const device = devices.data?.find((d) => d.id === v.deviceId);
   const cancelled = v.status === 'geannuleerd';
   const done = v.status === 'afgerond';
+  const rel = !done && !cancelled && v.date ? relativeDay(v.date) : null;
 
   return (
     <div className="stack">
@@ -71,9 +73,19 @@ export function VisitDetailScreen() {
       )}
 
       <section className="card stack-sm" aria-labelledby="planning-heading">
-        <h2 id="planning-heading" className="h3">
-          {done ? 'Uitgevoerd' : 'Wanneer komt de monteur?'}
-        </h2>
+        <div className="visit-hero">
+          <DateBlock
+            date={done ? (v.completedAt?.slice(0, 10) ?? v.date) : v.date}
+            month={v.expectedMonth}
+            muted={done || cancelled}
+          />
+          <div>
+            <h2 id="planning-heading" className="h3">
+              {done ? 'Uitgevoerd' : 'Wanneer komt de monteur?'}
+            </h2>
+            {rel && <p className="appt-rel">{rel}</p>}
+          </div>
+        </div>
         <dl className="facts">
           {done ? (
             <div>
