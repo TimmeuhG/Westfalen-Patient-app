@@ -1,6 +1,7 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Icon } from '../components/Icon';
+import { PhotoPicker } from '../components/PhotoPicker';
 import { Steps } from '../components/Steps';
 import {
   CallButton,
@@ -119,6 +120,7 @@ function MeterFlow({ device, multiple }: { device: Device; multiple: boolean }) 
 
   const [value, setValue] = useState('');
   const [date, setDate] = useState(today);
+  const [photo, setPhoto] = useState<string | null>(null);
   const [errors, setErrors] = useState<{ hours?: string | null; date?: string | null }>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [step, setStep] = useState<Step>('form');
@@ -152,11 +154,13 @@ function MeterFlow({ device, multiple }: { device: Device; multiple: boolean }) 
         readingDate: draft.readingDate,
         confirmedLower: draft.confirmedLower,
         idempotencyKey: draft.key,
+        photo,
       });
       setReceipt(r);
       setStep('done');
       setValue('');
       setDate(today);
+      setPhoto(null);
       refresh();
     } catch (e) {
       setSubmitError(errorMessage(e));
@@ -222,6 +226,12 @@ function MeterFlow({ device, multiple }: { device: Device; multiple: boolean }) 
               <dt>Ontvangstnummer</dt>
               <dd className="mono">{receipt.reference}</dd>
             </div>
+            {receipt.photo && (
+              <div>
+                <dt>Foto</dt>
+                <dd>Meegestuurd</dd>
+              </div>
+            )}
           </dl>
           <p>U hoeft verder niets te doen. De stand staat hieronder in uw overzicht.</p>
           <div className="button-row">
@@ -293,6 +303,10 @@ function MeterFlow({ device, multiple }: { device: Device; multiple: boolean }) 
               <dt>Afgelezen op</dt>
               <dd>{formatShortDate(draft.readingDate)}</dd>
             </div>
+            <div>
+              <dt>Foto van het display</dt>
+              <dd>{photo ? <img className="photo-thumb" src={photo} alt="Uw foto van het display" /> : 'Geen foto'}</dd>
+            </div>
           </dl>
           {draft.confirmedLower && (
             <p className="subtle">U heeft bevestigd dat deze stand lager is dan de vorige stand.</p>
@@ -352,6 +366,13 @@ function MeterFlow({ device, multiple }: { device: Device; multiple: boolean }) 
               aria-describedby={describedBy('readingDate', false, errors.date)}
             />
           </Field>
+          <PhotoPicker
+            id="meterPhoto"
+            label="Foto van het display"
+            hint="Maak een foto van de teller. Dan kunnen wij de stand controleren als er iets niet klopt."
+            value={photo}
+            onChange={setPhoto}
+          />
           <button type="submit" className="btn btn-primary btn-block">
             Verder
             <Icon name="arrow-right" />
@@ -374,6 +395,7 @@ function MeterFlow({ device, multiple }: { device: Device; multiple: boolean }) 
                 <span className="history-sub">
                   Afgelezen op {formatShortDate(r.readingDate)} · ontvangen op {formatDateTime(r.submittedAt)} · nr.{' '}
                   {r.reference}
+                  {r.photo && ' · met foto'}
                   {r.confirmedLower && ' · lager dan de vorige stand, door u bevestigd'}
                 </span>
               </li>

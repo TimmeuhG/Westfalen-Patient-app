@@ -6,6 +6,7 @@
 import type {
   Accessory,
   AccessoryRequest,
+  CallbackRequest,
   Appointment,
   ChangeRequest,
   ContactQuestion,
@@ -25,13 +26,14 @@ export interface DemoState {
   meterReadings: MeterReading[];
   accessoryRequests: AccessoryRequest[];
   questions: ContactQuestion[];
+  callbacks: CallbackRequest[];
   changeRequests: ChangeRequest[];
   /** idempotencyKey → id van de geregistreerde tellerstand */
   submissionKeys: Record<string, string>;
   counter: number;
 }
 
-export const DEMO_STATE_VERSION = 4;
+export const DEMO_STATE_VERSION = 5;
 
 function isoDate(offsetDays: number, from = new Date()): string {
   const d = new Date(from);
@@ -87,6 +89,7 @@ export function createDemoState(scenario: DemoScenario = 'standaard'): DemoState
     meterReadings: [],
     accessoryRequests: [],
     questions: [],
+    callbacks: [],
     changeRequests: [],
     submissionKeys: {},
     counter: 1000,
@@ -108,6 +111,21 @@ export function createDemoState(scenario: DemoScenario = 'standaard'): DemoState
         alt: 'Stationaire zuurstofconcentrator met display',
       },
       nextMaintenanceDate: workday(5),
+      // Voorbeelduitleg voor de demo; definitieve teksten komen van Westfalen Medical.
+      tips: [
+        {
+          title: 'Een goede plek',
+          text: 'Laat ruimte rond het apparaat, zodat het lucht kan aanzuigen. Zet het niet tegen een gordijn of vlak naast de verwarming.',
+        },
+        {
+          title: 'Filter schoonhouden',
+          text: 'Maak het filter schoon zoals in de gebruiksaanwijzing staat. Weet u niet hoe? Bel ons, wij leggen het uit.',
+        },
+        {
+          title: 'Hoort u een alarm?',
+          text: 'Kijk of de stekker goed in het stopcontact zit. Blijft het alarm afgaan? Bel ons direct.',
+        },
+      ],
     },
     {
       id: DEVICE_PORTABLE,
@@ -123,6 +141,20 @@ export function createDemoState(scenario: DemoScenario = 'standaard'): DemoState
         fallbackSrc: 'img/apparatuur/mobiele-concentrator.svg',
       },
       nextMaintenanceDate: null,
+      tips: [
+        {
+          title: 'Accu opladen',
+          text: 'Laad de accu na gebruik op, thuis via het stopcontact of onderweg in de auto. Zo is het apparaat klaar voor de volgende keer.',
+        },
+        {
+          title: 'Op reis of vliegen',
+          text: 'Gaat u op reis of met het vliegtuig? Bel ons ruim van tevoren. Wij helpen u met de voorbereiding.',
+        },
+        {
+          title: 'Filter schoonhouden',
+          text: 'Maak het filter schoon zoals in de gebruiksaanwijzing staat. Weet u niet hoe? Bel ons.',
+        },
+      ],
     },
   ];
 

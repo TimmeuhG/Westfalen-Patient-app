@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Icon } from '../components/Icon';
+import { PhotoPicker } from '../components/PhotoPicker';
 import {
   Badge,
   CallButton,
@@ -16,8 +17,8 @@ import {
 import { config } from '../config';
 import { errorMessage, useAsync, useData } from '../data/DataContext';
 import { contactSubjectLabel, formatDateTime } from '../data/format';
-import type { ContactQuestion, ContactSubject } from '../data/types';
-import { QUESTION_MAX, validateQuestion } from '../data/validation';
+import type { CallbackRequest, ContactQuestion, ContactSubject, DayPart } from '../data/types';
+import { QUESTION_MAX, validatePhone, validateQuestion } from '../data/validation';
 
 const subjects: ContactSubject[] = ['levering', 'apparatuur', 'onderhoud', 'accessoires', 'overig'];
 
@@ -26,6 +27,7 @@ export function ContactScreen() {
   const questions = useAsync((s) => s.contact.listQuestions());
   const [subject, setSubject] = useState<ContactSubject | ''>('');
   const [message, setMessage] = useState('');
+  const [photo, setPhoto] = useState<string | null>(null);
   const [errors, setErrors] = useState<{ subject?: string | null; message?: string | null }>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
@@ -42,10 +44,11 @@ export function ContactScreen() {
     setSending(true);
     setSubmitError(null);
     try {
-      const q = await service.contact.submitQuestion({ subject, message });
+      const q = await service.contact.submitQuestion({ subject, message, photo });
       setSent(q);
       setSubject('');
       setMessage('');
+      setPhoto(null);
       refresh();
     } catch (err) {
       setSubmitError(errorMessage(err));
@@ -68,6 +71,8 @@ export function ContactScreen() {
         <CallButton block />
         <p className="subtle">{config.contactHours}</p>
       </section>
+
+      <CallbackSection />
 
       <section className="stack-sm" aria-labelledby="form-heading">
         <h2 id="form-heading">Stel een vraag</h2>
@@ -139,6 +144,13 @@ export function ContactScreen() {
                 aria-describedby={describedBy('message', true, errors.message)}
               />
             </Field>
+            <PhotoPicker
+              id="questionPhoto"
+              label="Foto toevoegen"
+              hint="Bijvoorbeeld van het apparaat, een melding op het display of een kapot onderdeel."
+              value={photo}
+              onChange={setPhoto}
+            />
             <button type="submit" className="btn btn-primary btn-block" disabled={sending}>
               <Icon name="mail" />
               {sending ? 'Bezig met versturen…' : 'Vraag versturen'}
@@ -163,6 +175,7 @@ export function ContactScreen() {
               </Badge>
             </div>
             <p className="quote">{q.message}</p>
+            {q.photo && <img className="photo-thumb" src={q.photo} alt="Meegestuurde foto" />}
             <p className="subtle">
               Verstuurd op {formatDateTime(q.createdAt)} · nr. {q.reference}
             </p>
@@ -170,5 +183,102 @@ export function ContactScreen() {
         ))}
       </section>
     </div>
+  );
+}
+
+const dayPartLabel: Record<DayPart, string> = { ochtend: "'s ochtends (9.00 tot 12.00 uur)", middag: "'s middags (13.00 tot 17.00 uur)" };
+
+/** Terugbelverzoek: voor wie liever niet zelf belt of in de wacht staat. */
+function CallbackSection() {
+  const { service, refresh } = useData();
+  const patient = useAsync((s) => s.patient.getPatient());
+  const callbacks = useAsync((s) => s.contact.listCallbacks());
+  const [open, setOpen] = useState(false);
+  const [phone, setPhone] = useState<string | null>(null);
+  const [dayPart, setDayPart] = useState<DayPart>('ochtend');
+  const [phoneError, setPhoneError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [sending, setSending] = useState(false);
+
+  const pending: CallbackRequest | undefined = callbacks.data?.find((c) => c.status === 'ontvangen');
+  const phoneValue = phone ?? patient.data?.phone ?? '';
+
+  async function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    const pe = validatePhone(phoneValue);
+    setPhoneError(pe);
+    if (pe) return;
+    setSending(true);
+    setError(null);
+    try {
+      await service.contact.requestCallback({ phone: phoneValue, dayPart });
+      setOpen(false);
+      refresh();
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setSending(false);
+    }
+  }
+
+  return (
+    <section className="card stack-sm" aria-labelledby="callback-heading">
+      <h2 id="callback-heading">Liever teruggebeld?</h2>
+      {pending ? (
+        <Success title="Wij bellen u terug">
+          <p>
+            Wij bellen u op <strong>{pending.phone}</strong>, {dayPartLabel[pending.dayPart]}.
+            <br />
+            Ontvangstnummer: <strong className="mono">{pending.reference}</strong>
+          </p>
+          <p>Houd uw telefoon bij de hand. Bij spoed belt u ons zelf.</p>
+        </Success>
+      ) : !open ? (
+        <>
+          <p>Wilt u niet in de wacht staan? Vraag of wij u terugbellen.</p>
+          <button type="button" className="btn btn-secondary btn-block" onClick={() => setOpen(true)}>
+            <Icon name="phone" />
+            Bel mij terug
+          </button>
+        </>
+      ) : (
+        <form className="stack-sm" onSubmit={onSubmit} noValidate aria-label="Terugbelverzoek">
+          <FormError message={error} />
+          <Field id="callbackPhone" label="Op welk nummer kunnen wij u bellen?" error={phoneError}>
+            <input
+              id="callbackPhone"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              value={phoneValue}
+              onChange={(e) => {
+                setPhone(e.target.value);
+                if (phoneError) setPhoneError(null);
+              }}
+              aria-invalid={!!phoneError}
+              aria-describedby={describedBy('callbackPhone', false, phoneError)}
+            />
+          </Field>
+          <fieldset className="radio-group">
+            <legend>Wanneer komt het u het best uit?</legend>
+            {(['ochtend', 'middag'] as DayPart[]).map((d) => (
+              <label key={d} className={dayPart === d ? 'selected' : undefined}>
+                <input type="radio" name="dayPart" checked={dayPart === d} onChange={() => setDayPart(d)} />
+                {d === 'ochtend' ? 'Ochtend, 9.00 tot 12.00 uur' : 'Middag, 13.00 tot 17.00 uur'}
+              </label>
+            ))}
+          </fieldset>
+          <div className="button-row">
+            <button type="submit" className="btn btn-primary" disabled={sending}>
+              <Icon name="check" />
+              {sending ? 'Bezig met versturen…' : 'Verstuur terugbelverzoek'}
+            </button>
+            <button type="button" className="btn btn-ghost" onClick={() => setOpen(false)} disabled={sending}>
+              Annuleren
+            </button>
+          </div>
+        </form>
+      )}
+    </section>
   );
 }

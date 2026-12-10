@@ -52,6 +52,21 @@ export interface Appointment {
   /** Vorige planning als de afspraak is verplaatst (status 'gewijzigd') */
   previous?: { date: string | null; timeSlot: TimeSlot | null } | null;
   cancellationNote?: string | null;
+  /** Reactie van de patiënt na een afgerond bezoek */
+  feedback?: VisitFeedback | null;
+}
+
+export type VisitRating = 'goed' | 'gaat_wel' | 'niet_goed';
+
+export interface VisitFeedback {
+  rating: VisitRating;
+  comment: string;
+  submittedAt: string;
+}
+
+export interface NewVisitFeedback {
+  rating: VisitRating;
+  comment: string;
 }
 
 export function appointmentCategory(type: AppointmentType): AppointmentCategory {
@@ -75,6 +90,13 @@ export interface Device {
   summary?: string; // korte uitleg in eenvoudig Nederlands
   image?: ImageRef;
   nextMaintenanceDate: string | null; // 'YYYY-MM-DD' of null als onbekend
+  /** Korte uitleg voor dagelijks gebruik, in eenvoudig Nederlands */
+  tips?: DeviceTip[];
+}
+
+export interface DeviceTip {
+  title: string;
+  text: string;
 }
 
 export interface MeterReading {
@@ -85,6 +107,8 @@ export interface MeterReading {
   submittedAt: string; // ISO tijdstip van ontvangst
   reference: string;
   confirmedLower: boolean; // patiënt bevestigde een lagere stand dan de vorige
+  /** Foto van het display (data-URL, verkleind), zodat de backoffice de stand kan controleren */
+  photo?: string | null;
 }
 
 export interface Accessory {
@@ -124,6 +148,23 @@ export interface ContactQuestion {
   message: string;
   createdAt: string;
   status: 'ontvangen' | 'beantwoord';
+  photo?: string | null;
+}
+
+export type DayPart = 'ochtend' | 'middag';
+
+export interface CallbackRequest {
+  id: string;
+  reference: string;
+  phone: string;
+  dayPart: DayPart;
+  createdAt: string;
+  status: 'ontvangen' | 'gebeld';
+}
+
+export interface NewCallbackRequest {
+  phone: string;
+  dayPart: DayPart;
 }
 
 export type ChangeField = 'address' | 'phone' | 'email';
@@ -150,6 +191,7 @@ export interface NewMeterReading {
   confirmedLower: boolean;
   /** Unieke sleutel per inzending: dezelfde sleutel twee keer = één registratie (voorkomt dubbel versturen) */
   idempotencyKey: string;
+  photo?: string | null;
 }
 
 export interface NewAccessoryRequest {
@@ -160,6 +202,7 @@ export interface NewAccessoryRequest {
 export interface NewContactQuestion {
   subject: ContactSubject;
   message: string;
+  photo?: string | null;
 }
 
 export type NewChangeRequest =

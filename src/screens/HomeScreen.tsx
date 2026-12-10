@@ -1,6 +1,9 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AppointmentCard, isUpcoming, isVisit, VisitCard } from '../components/AppointmentCard';
 import { Icon } from '../components/Icon';
+import { VisitFeedback } from '../components/VisitFeedback';
+import { appointmentTypeLabel, daysFromToday, formatDate } from '../data/format';
 import { CallButton, EmptyState, ErrorState, Loading } from '../components/ui';
 import { useAsync } from '../data/DataContext';
 
@@ -19,6 +22,13 @@ export function HomeScreen() {
   const upcoming = appts.data?.filter(isUpcoming) ?? [];
   const nextVisit = upcoming.find(isVisit);
   const nextDelivery = upcoming.find((a) => !isVisit(a));
+  // Recent afgerond monteursbezoek zonder reactie: vraag op het startscherm hoe het ging.
+  const askFeedback = appts.data
+    ?.filter((a) => isVisit(a) && a.status === 'afgerond' && !a.feedback && a.date && daysFromToday(a.date) >= -90)
+    .sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''))[0];
+  // Na versturen het bedankje blijven tonen tot de patiënt het scherm verlaat.
+  const [thankedId, setThankedId] = useState<string | null>(null);
+  const feedbackVisit = askFeedback ?? appts.data?.find((a) => a.id === thankedId);
 
   return (
     <div className="stack">
@@ -71,6 +81,15 @@ export function HomeScreen() {
             </EmptyState>
           ))}
       </section>
+
+      {feedbackVisit && (
+        <div className="stack-sm">
+          <p className="subtle feedback-context">
+            De monteur kwam op {formatDate(feedbackVisit.date!)} voor uw {appointmentTypeLabel[feedbackVisit.type].toLowerCase()}.
+          </p>
+          <VisitFeedback key={feedbackVisit.id} visit={feedbackVisit} onDone={() => setThankedId(feedbackVisit.id)} />
+        </div>
+      )}
 
       {appts.data && !appts.error && (
         <section aria-labelledby="delivery-heading" className="stack-sm">
