@@ -18,6 +18,10 @@ export interface Patient {
   address: Address;
   phone: string;
   email: string;
+  /** Rekeningnummer voor vergoedingen, bijv. 'NL13 TEST 0123 4567 89' */
+  iban: string;
+  /** Alleen de laatste 4 cijfers van het BSN; het volledige BSN komt nooit naar de app */
+  bsnLast4: string;
 }
 
 /** Leveringen en bezoeken van een servicemedewerker (monteur). */
@@ -167,7 +171,7 @@ export interface NewCallbackRequest {
   dayPart: DayPart;
 }
 
-export type ChangeField = 'address' | 'phone' | 'email';
+export type ChangeField = 'address' | 'phone' | 'email' | 'iban';
 
 export type ChangeRequestStatus = 'in_behandeling' | 'verwerkt';
 
@@ -239,7 +243,8 @@ export interface NewContactQuestion {
 export type NewChangeRequest =
   | { field: 'address'; address: Address }
   | { field: 'phone'; value: string }
-  | { field: 'email'; value: string };
+  | { field: 'email'; value: string }
+  | { field: 'iban'; value: string };
 
 /** Fout die de datalaag gooit; message is altijd geschikt om aan de patiënt te tonen. */
 export class DataError extends Error {

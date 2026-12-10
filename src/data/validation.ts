@@ -76,6 +76,23 @@ export function validatePhone(raw: string): string | null {
   return null;
 }
 
+/** IBAN: landcode, controlegetal (mod-97) en voor NL precies 18 tekens. */
+export function validateIban(raw: string): string | null {
+  const v = raw.replace(/\s+/g, '').toUpperCase();
+  if (!v) return 'Vul uw IBAN in.';
+  if (!/^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/.test(v)) return 'Dit is geen geldig IBAN. Een Nederlands IBAN begint met NL en heeft 18 tekens.';
+  if (v.startsWith('NL') && !/^NL\d{2}[A-Z]{4}\d{10}$/.test(v))
+    return 'Een Nederlands IBAN heeft 18 tekens, bijvoorbeeld NL12 BANK 0123 4567 89.';
+  const rearranged = v.slice(4) + v.slice(0, 4);
+  let rest = 0;
+  for (const ch of rearranged) {
+    const n = ch >= 'A' ? (ch.charCodeAt(0) - 55).toString() : ch;
+    for (const d of n) rest = (rest * 10 + Number(d)) % 97;
+  }
+  if (rest !== 1) return 'Dit IBAN klopt niet. Controleer de cijfers en letters nog eens.';
+  return null;
+}
+
 export function validateEmail(raw: string): string | null {
   if (!raw.trim()) return 'Vul uw e-mailadres in.';
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(raw.trim()))
