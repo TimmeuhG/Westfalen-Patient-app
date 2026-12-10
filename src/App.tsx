@@ -5,6 +5,7 @@ import { DataProvider } from './data/DataContext';
 import { AccessoriesScreen } from './screens/AccessoriesScreen';
 import { AppointmentsScreen } from './screens/AppointmentsScreen';
 import { ContactScreen } from './screens/ContactScreen';
+import { DeathReportScreen } from './screens/DeathReportScreen';
 import { DevicesScreen } from './screens/DevicesScreen';
 import { HomeScreen } from './screens/HomeScreen';
 import { MeterReadingScreen } from './screens/MeterReadingScreen';
@@ -27,6 +28,7 @@ export function App() {
               <Route path="accessoires" element={<AccessoriesScreen />} />
               <Route path="contact" element={<ContactScreen />} />
               <Route path="profiel" element={<ProfileScreen />} />
+              <Route path="overlijden-melden" element={<DeathReportScreen />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Route>
           </Routes>
