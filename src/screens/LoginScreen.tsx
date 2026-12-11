@@ -41,7 +41,6 @@ export function LoginScreen() {
           <strong>Westfalen</strong>
           <span>Medical</span>
         </span>
-        <span className="login-demo-flag">Demo · fictieve gegevens</span>
       </header>
 
       <div className="login-split">
@@ -50,23 +49,12 @@ export function LoginScreen() {
             <h1 className="login-title">Welkom bij Mijn zuurstofzorg</h1>
             <p className="login-sub">Inloggen</p>
 
-            <div className="login-demo-note" role="note">
-              <Icon name="info" size={24} />
-              <p>
-                Dit is een <strong>demonstratie</strong>. U logt in als de fictieve patiënt Johanna de Vries-Bakker. Vul
-                hier nooit uw echte gegevens in.
-              </p>
-            </div>
-
             <button type="button" className="btn btn-primary btn-block login-button" onClick={login}>
-              Inloggen als demopatiënt
+              Inloggen
               <Icon name="arrow-right" />
             </button>
 
-            <p className="login-later subtle">
-              In de echte app logt u veilig in met uw eigen account. Dat koppelen wij later aan de systemen van
-              Westfalen Medical.
-            </p>
+            <p className="login-foot">Demo met fictieve gegevens</p>
           </div>
         </main>
 
@@ -84,7 +72,7 @@ export function LoginScreen() {
             </button>
             {showAccountInfo && (
               <p className="login-visual-note" role="status">
-                In deze demo maakt u geen account aan. Gebruik de knop "Inloggen als demopatiënt".
+                Account aanmaken kan nog niet in deze demo.
               </p>
             )}
           </div>
