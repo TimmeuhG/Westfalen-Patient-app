@@ -14,7 +14,8 @@ test('demo-inlog: geen invoervelden voor inloggegevens, inloggen en uitloggen', 
   await expect(page.getByText(/In deze demo maakt u geen account aan/)).toBeVisible();
 
   await page.getByRole('button', { name: 'Inloggen als demopatiënt' }).click();
-  await expect(page).toHaveURL(/#\/afspraken$/);
+  // Na de welkomstvideo (of direct, als de browser die niet kan afspelen) opent de app
+  await expect(page).toHaveURL(/#\/afspraken$/, { timeout: 15000 });
   await expect(page.getByRole('heading', { level: 1, name: 'Afspraken' })).toBeVisible();
 
   await page.reload();
@@ -25,4 +26,15 @@ test('demo-inlog: geen invoervelden voor inloggegevens, inloggen en uitloggen', 
   await expect(page).toHaveURL(/#\/inloggen$/);
   await page.goto('/');
   await expect(page).toHaveURL(/#\/inloggen$/);
+});
+
+test('welkomstvideo na inloggen is over te slaan', async ({ page }) => {
+  // Video laadt traag: de video blijft in beeld tot de patiënt overslaat
+  await page.route('**/video/inloggen.mp4', () => new Promise(() => undefined));
+  await page.goto('/#/inloggen');
+  await page.getByRole('button', { name: 'Inloggen als demopatiënt' }).click();
+  const intro = page.getByRole('dialog', { name: 'Welkom bij Mijn zuurstofzorg' });
+  await expect(intro).toBeVisible();
+  await intro.getByRole('button', { name: 'Overslaan' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Johanna');
 });

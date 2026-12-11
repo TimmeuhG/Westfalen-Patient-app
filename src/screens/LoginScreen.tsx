@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { Icon } from '../components/Icon';
 import { demoSession } from '../components/Session';
@@ -11,14 +11,23 @@ export function LoginScreen() {
   const navigate = useNavigate();
   const location = useLocation();
   const [showAccountInfo, setShowAccountInfo] = useState(false);
+  const [playing, setPlaying] = useState(false);
   const from = (location.state as { from?: string } | null)?.from ?? '/';
 
-  if (demoSession.isActive()) return <Navigate to="/" replace />;
+  if (demoSession.isActive() && !playing) return <Navigate to="/" replace />;
+
+  function enterApp() {
+    navigate(from === '/inloggen' ? '/' : from, { replace: true });
+  }
 
   function login() {
     demoSession.start();
-    navigate(from === '/inloggen' ? '/' : from, { replace: true });
+    // Korte welkomstvideo, behalve voor wie minder beweging wil
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) enterApp();
+    else setPlaying(true);
   }
+
+  if (playing) return <IntroVideo onDone={enterApp} />;
 
   return (
     <div className="login-page">
@@ -79,6 +88,63 @@ export function LoginScreen() {
           </div>
         </aside>
       </div>
+    </div>
+  );
+}
+
+/** Welkomstvideo na het inloggen. Gaat na afloop vanzelf door; overslaan kan altijd. */
+function IntroVideo({ onDone }: { onDone: () => void }) {
+  const video = useRef<HTMLVideoElement>(null);
+  const done = useRef(false);
+  const finish = () => {
+    if (done.current) return;
+    done.current = true;
+    onDone();
+  };
+
+  useEffect(() => {
+    const v = video.current;
+    // Afspelen geblokkeerd of video laadt niet: gewoon door naar de app
+    v?.play().catch(finish);
+    // Vangnet als de video blijft hangen
+    const t = window.setTimeout(finish, 12000);
+    return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const base = import.meta.env.BASE_URL;
+  return (
+    <div className="intro-video" role="dialog" aria-label="Welkom bij Mijn zuurstofzorg">
+      {/* Vervaagde kopie als achtergrond op brede schermen */}
+      <video
+        className="intro-bg"
+        src={`${base}video/inloggen.mp4`}
+        muted
+        playsInline
+        autoPlay
+        aria-hidden="true"
+        tabIndex={-1}
+      />
+      <video
+        ref={video}
+        className="intro-main"
+        src={`${base}video/inloggen.mp4`}
+        poster={`${base}video/inloggen-poster.jpg`}
+        muted
+        playsInline
+        autoPlay
+        preload="auto"
+        onEnded={finish}
+        onError={finish}
+        aria-hidden="true"
+      />
+      <p className="sr-only" role="status">
+        U bent ingelogd. De app opent zo.
+      </p>
+      <button type="button" className="intro-skip" onClick={finish}>
+        Overslaan
+        <Icon name="arrow-right" size={22} />
+      </button>
     </div>
   );
 }
