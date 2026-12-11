@@ -20,6 +20,7 @@ const paths: Record<string, string> = {
   pin: 'M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12zM12 11a2 2 0 1 0 0-.01',
   mail: 'M3 6h18v12H3zM3 6l9 7 9-7',
   edit: 'M4 20h4L19 9l-4-4L4 16zM14 6l4 4',
+  game: 'M6 8h12a4 4 0 0 1 4 4v1a4 4 0 0 1-7 2.6L14 14h-4l-1 1.6A4 4 0 0 1 2 13v-1a4 4 0 0 1 4-4zM7 10v4M5 12h4M15.5 11v.01M17.5 13v.01',
   list: 'M8 6h12M8 12h12M8 18h12M4 6v.01M4 12v.01M4 18v.01',
   refresh: 'M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7',
   'arrow-right': 'M5 12h14M13 6l6 6-6 6',

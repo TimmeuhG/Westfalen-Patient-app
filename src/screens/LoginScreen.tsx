@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { Icon } from '../components/Icon';
 import { demoSession } from '../components/Session';
-import { useViewMode, ViewSwitch } from '../components/Layout';
+import { GameStage, useViewMode, ViewSwitch } from '../components/Layout';
 
 /**
  * Inlogpagina voor de demo, in de opmaak van de Westfalen-portalen (tekst links, beeld rechts).
@@ -80,6 +80,8 @@ export function LoginScreen() {
       </div>
     </div>
   );
+
+  if (view === 'game') return <GameStage view={view} setView={setView} />;
 
   return (
     <div className={`device-stage view-${view} login-stage`}>

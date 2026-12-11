@@ -2670,3 +2670,131 @@ h2 {
   font-size: 0.85rem;
   color: var(--slate);
 }
+
+/* ---------- Paardenspel (weergave "Game") ---------- */
+.view-game {
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 88px 24px 24px;
+  background: radial-gradient(circle at 30% 20%, #ffffff 0%, #e3e6ea 70%);
+}
+/* In de spelweergave ook op kleine schermen terug kunnen */
+.view-game .view-switch {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  z-index: 100;
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--white);
+  border: 1px solid var(--grey-200);
+  border-radius: 999px;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 12%);
+}
+.view-game .view-switch button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--slate);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+.view-game .view-switch button[aria-pressed='true'] {
+  background: var(--brand);
+  color: var(--white);
+}
+.horse-game {
+  width: min(1000px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.game-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 24px;
+}
+.game-title {
+  margin: 0;
+  font-size: 1.6rem;
+}
+.game-score {
+  display: flex;
+  gap: 24px;
+  margin: 0;
+  font-size: 1.15rem;
+  color: var(--slate);
+}
+.game-score strong {
+  color: var(--ink);
+  font-size: 1.4rem;
+  font-variant-numeric: tabular-nums;
+}
+.game-field {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 6px solid #15181c;
+  box-shadow: 0 16px 40px rgb(0 0 0 / 20%);
+}
+.game-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+}
+.game-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px;
+  text-align: center;
+  background: rgb(255 255 255 / 72%);
+  backdrop-filter: blur(2px);
+}
+.game-overlay p {
+  margin: 0;
+  max-width: 34em;
+}
+.game-overlay-title {
+  font-size: 1.6rem;
+  font-weight: 750;
+  color: var(--ink);
+}
+.game-overlay .btn {
+  min-width: 200px;
+  margin-top: 6px;
+}
+.game-hint {
+  color: var(--slate);
+  font-size: 0.95rem;
+}
+.game-hint kbd {
+  padding: 2px 8px;
+  border: 1px solid var(--grey-200);
+  border-bottom-width: 3px;
+  border-radius: 6px;
+  background: var(--white);
+  font: inherit;
+  font-weight: 650;
+}
+.game-loading {
+  color: var(--slate);
+}
