@@ -140,9 +140,8 @@ Huisstijl afgeleid van westfalenmedical.nl (december 2026): Westfalen-rood `#DA0
 
 Na het maken van een foto leest de app de stand uit en stelt die voor ("Op de foto lezen wij: …"). De patiënt bevestigt of vult zelf in; er wordt nooit iets verstuurd zonder controle. Bij lage zekerheid, of als de ingevulde stand afwijkt van de foto, krijgt de patiënt een waarschuwing.
 
-- Nu: OCR in de browser met [Tesseract.js](https://github.com/naptha/tesseract.js), alleen cijfers. De bestanden worden zelf gehost (`scripts/copy-ocr-assets.mjs` kopieert ze bij `npm run dev`/`build` naar `public/ocr`), dus de foto verlaat het apparaat niet.
-- Beperking: werkt goed op scherpe, rechte foto's; lcd-cijfers met weinig contrast of schuine foto's worden vaak niet herkend.
-- Later: vervang de herkenner via de interface `MeterReadingRecognizer` (`src/ocr/`) door een backend met een vision-model, bijvoorbeeld Claude. Een API-sleutel hoort dan op de server, niet in de app.
+- **Claude (vision)** via de serverfunctie in [`server/meter-ocr`](server/meter-ocr/README.md): leest echte tellers, zoals een mechanische rolteller (rode tiende wordt weggelaten, `02891|2` → 2891) en een lcd met decimale punt (`111.4` → 111,4). Actief zodra de repo-variabele `METER_OCR_URL` is gezet. De API-sleutel staat alleen op de server.
+- **Terugval**: OCR in de browser met [Tesseract.js](https://github.com/naptha/tesseract.js), zelf gehost in `public/ocr`. Leest alleen scherpe, rechte cijfers; de echte testfoto's in `tests/fixtures` leest hij niet.
 
 ## Visuele poetsronde (voor / na)
 
