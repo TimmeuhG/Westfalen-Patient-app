@@ -2798,3 +2798,63 @@ h2 {
 .game-loading {
   color: var(--slate);
 }
+
+/* Zuurstofmeter in het paardenspel */
+.game-score {
+  flex-wrap: wrap;
+  align-items: center;
+}
+.o2-meter {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.o2-bar {
+  position: relative;
+  width: 140px;
+  height: 16px;
+  border-radius: 999px;
+  background: #dbe7f6;
+  border: 2px solid #1f6fd1;
+  overflow: hidden;
+}
+.o2-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: linear-gradient(90deg, #4d9bf0, #1f6fd1);
+  transition: width 0.2s linear;
+}
+.o2-meter.is-low .o2-bar {
+  border-color: var(--brand);
+  animation: o2-blink 0.6s ease-in-out infinite alternate;
+}
+.o2-meter.is-low .o2-fill {
+  background: var(--brand);
+}
+.o2-meter.is-low strong {
+  color: var(--brand);
+}
+@keyframes o2-blink {
+  to {
+    background: #ffd6dd;
+  }
+}
+.game-warn {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: var(--brand);
+  color: var(--white);
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .o2-meter.is-low .o2-bar {
+    animation: none;
+  }
+}
