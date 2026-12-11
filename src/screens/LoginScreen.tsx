@@ -132,6 +132,14 @@ function IntroVideo({ onDone }: { onDone: () => void }) {
         <p className="sr-only" role="status">
           U bent ingelogd. De app opent zo.
         </p>
+        <div className="intro-loading" aria-hidden="true">
+          Loading
+          <span className="intro-dots">
+            <span>.</span>
+            <span>.</span>
+            <span>.</span>
+          </span>
+        </div>
         <button type="button" className="intro-skip" onClick={finish}>
           Overslaan
           <Icon name="arrow-right" size={22} />
