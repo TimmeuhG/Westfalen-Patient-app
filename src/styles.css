@@ -2616,17 +2616,25 @@ h2 {
   height: 100%;
   object-fit: cover;
 }
-.intro-video .intro-bg {
-  display: none;
+.intro-phone {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #73aff7;
 }
-@media (min-aspect-ratio: 3/4) {
-  .intro-video .intro-main {
-    object-fit: contain;
+/* Op een groot scherm: video in hetzelfde telefoonframe als de app */
+@media (min-width: 900px) and (min-height: 600px) {
+  .intro-video {
+    background: radial-gradient(circle at 30% 20%, #ffffff 0%, #e3e6ea 70%);
   }
-  .intro-video .intro-bg {
-    display: block;
-    filter: blur(28px) saturate(1.1);
-    transform: scale(1.15);
+  .intro-phone {
+    position: relative;
+    inset: auto;
+    width: 412px;
+    height: min(880px, calc(100vh - 48px));
+    border-radius: 44px;
+    border: 12px solid #15181c;
+    box-shadow: 0 30px 80px rgb(0 0 0 / 25%);
   }
 }
 .intro-skip {
