@@ -27,9 +27,6 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-        env:
-          # Adres van de serverfunctie die tellerfoto's met Claude afleest (repo-variabele, mag leeg)
-          VITE_METER_OCR_URL: ${{ vars.METER_OCR_URL }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
