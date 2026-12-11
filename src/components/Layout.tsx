@@ -1,9 +1,23 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useData } from '../data/DataContext';
 import { Icon, type IconName } from './Icon';
 import { TextSizeButton } from './TextSize';
 import { TopBarProvider, useTopBarState } from './TopBar';
+
+const HorseGame = lazy(() => import('../game/HorseGame'));
+
+/** Spelweergave voor de demo: het paard springt over hekjes. */
+export function GameStage({ view, setView }: { view: ViewMode; setView: (v: ViewMode) => void }) {
+  return (
+    <div className="device-stage view-game">
+      <ViewSwitch view={view} setView={setView} />
+      <Suspense fallback={<p className="game-loading">Spel laden…</p>}>
+        <HorseGame />
+      </Suspense>
+    </div>
+  );
+}
 
 const navItems: { to: string; label: string; icon: IconName; end?: boolean }[] = [
   { to: '/', label: 'Start', icon: 'home', end: true },
@@ -12,12 +26,15 @@ const navItems: { to: string; label: string; icon: IconName; end?: boolean }[] =
   { to: '/profiel', label: 'Profiel', icon: 'user' },
 ];
 
-export type ViewMode = 'app' | 'portaal';
+export type ViewMode = 'app' | 'portaal' | 'game';
 const VIEW_KEY = 'westfalen-view-mode';
 
 /** Weergave op grote schermen: app in telefoonframe of volledig portaal. Keuze wordt onthouden. */
 export function useViewMode(): [ViewMode, (v: ViewMode) => void] {
-  const [view, setView] = useState<ViewMode>(() => (localStorage.getItem(VIEW_KEY) === 'portaal' ? 'portaal' : 'app'));
+  const [view, setView] = useState<ViewMode>(() => {
+    const v = localStorage.getItem(VIEW_KEY);
+    return v === 'portaal' || v === 'game' ? v : 'app';
+  });
   return [
     view,
     (v) => {
@@ -27,7 +44,7 @@ export function useViewMode(): [ViewMode, (v: ViewMode) => void] {
   ];
 }
 
-/** Knop rechtsboven op grote schermen: app in telefoonframe of portaal. Ook op de inlogpagina. */
+/** Knop rechtsboven op grote schermen: app in telefoonframe, portaal of het paardenspel. Ook op de inlogpagina. */
 export function ViewSwitch({ view, setView }: { view: ViewMode; setView: (v: ViewMode) => void }) {
   return (
     <div className="view-switch" role="group" aria-label="Weergave voor de demo">
@@ -38,6 +55,10 @@ export function ViewSwitch({ view, setView }: { view: ViewMode; setView: (v: Vie
       <button type="button" aria-pressed={view === 'portaal'} onClick={() => setView('portaal')}>
         <Icon name="list" size={22} />
         Portaal
+      </button>
+      <button type="button" aria-pressed={view === 'game'} onClick={() => setView('game')}>
+        <Icon name="game" size={22} />
+        Game
       </button>
     </div>
   );
@@ -68,6 +89,8 @@ function AppShell() {
     mainRef.current?.scrollTo({ top: 0 });
     setScrolled(false);
   }, [pathname]);
+
+  if (view === 'game') return <GameStage view={view} setView={setView} />;
 
   return (
     <div className={`device-stage view-${view}`}>
