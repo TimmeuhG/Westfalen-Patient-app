@@ -27,7 +27,6 @@ import { DemoPanel } from './DemoPanel';
 import { demoSession } from '../components/Session';
 import { useNavigate } from 'react-router-dom';
 import { DeathReportLink } from './ContactScreen';
-import { InstallHint } from '../components/InstallHint';
 
 export function ProfileScreen() {
   const patient = useAsync((s) => s.patient.getPatient());
@@ -149,7 +148,6 @@ export function ProfileScreen() {
         ))}
       </section>
 
-      <InstallHint />
       <DeathReportLink />
 
       <button
