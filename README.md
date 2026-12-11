@@ -136,12 +136,9 @@ Huisstijl afgeleid van westfalenmedical.nl (december 2026): Westfalen-rood `#DA0
 - Vaste navigatie onderaan op mobiel en tablet, zijbalk op desktop.
 - Eenvoudig Nederlands met u-vorm.
 
-## Tellerstand uit een foto lezen
+## Tellerstand met foto
 
-Na het maken van een foto leest de app de stand uit en stelt die voor ("Op de foto lezen wij: …"). De patiënt bevestigt of vult zelf in; er wordt nooit iets verstuurd zonder controle. Bij lage zekerheid, of als de ingevulde stand afwijkt van de foto, krijgt de patiënt een waarschuwing.
-
-- **Claude (vision)** via de serverfunctie in [`server/meter-ocr`](server/meter-ocr/README.md): leest echte tellers, zoals een mechanische rolteller (rode tiende wordt weggelaten, `02891|2` → 2891) en een lcd met decimale punt (`111.4` → 111,4). Actief zodra de repo-variabele `METER_OCR_URL` is gezet. De API-sleutel staat alleen op de server.
-- **Terugval**: OCR in de browser met [Tesseract.js](https://github.com/naptha/tesseract.js), zelf gehost in `public/ocr`. Leest alleen scherpe, rechte cijfers; de echte testfoto's in `tests/fixtures` leest hij niet.
+De patiënt vult de stand zelf in en kan een foto van het display meesturen als bewijs voor de backoffice. Automatisch uitlezen (OCR in de browser en een Claude-serverfunctie) is geprobeerd en bewust weggelaten: echte tellerfoto's werden in de browser niet gelezen. De code staat in de git-geschiedenis (PR #12 en #20) als het later toch nodig is.
 
 ## Visuele poetsronde (voor / na)
 
