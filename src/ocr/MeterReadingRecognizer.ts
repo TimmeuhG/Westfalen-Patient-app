@@ -4,9 +4,13 @@
  * Contract: de herkenning doet altijd een VOORSTEL. De patiënt bevestigt of corrigeert
  * de stand zelf voordat die wordt verstuurd.
  *
- * Nu: OCR in de browser (Tesseract, alleen cijfers), zelf gehost in public/ocr. De foto
- * verlaat het apparaat niet. Later kan hier een backend met een vision-model worden
- * ingeplugd (bijv. POST /api/meter-readings/recognize), met hetzelfde resultaat.
+ * Twee uitvoeringen met hetzelfde contract:
+ * - VisionRecognizer: stuurt de foto naar een kleine serverfunctie (server/meter-ocr) die
+ *   Claude laat aflezen. Leest echte tellers (rolteller, lcd) betrouwbaar. Actief als
+ *   VITE_METER_OCR_URL is ingesteld.
+ * - TesseractRecognizer: OCR in de browser, zelf gehost in public/ocr. De foto verlaat het
+ *   apparaat niet, maar leest echte tellerfoto's slecht. Terugval als de serverfunctie
+ *   niet is ingesteld of niet bereikbaar is.
  */
 export interface RecognitionResult {
   /** Herkende stand in uren, of null als er geen bruikbaar getal is gevonden */
@@ -70,14 +74,18 @@ function otsu(gray: Uint8ClampedArray): number {
   const total = gray.length;
   let sum = 0;
   for (let i = 0; i < 256; i++) sum += i * hist[i];
-  let sumB = 0, wB = 0, best = 0, threshold = 128;
+  let sumB = 0,
+    wB = 0,
+    best = 0,
+    threshold = 128;
   for (let t = 0; t < 256; t++) {
     wB += hist[t];
     if (!wB) continue;
     const wF = total - wB;
     if (!wF) break;
     sumB += t * hist[t];
-    const mB = sumB / wB, mF = (sum - sumB) / wF;
+    const mB = sumB / wB,
+      mF = (sum - sumB) / wF;
     const between = wB * wF * (mB - mF) ** 2;
     if (between > best) {
       best = between;
@@ -133,7 +141,8 @@ class TesseractRecognizer implements MeterReadingRecognizer {
     const [worker, gray] = await Promise.all([this.getWorker(), loadGray(imageDataUrl)]);
     const { PSM } = await import('tesseract.js');
     let best: RecognitionResult = { value: null, text: '', confidence: 0 };
-    const score = (r: RecognitionResult) => (r.value == null ? -1 : String(r.value).replace('.', '').length * 100 + r.confidence);
+    const score = (r: RecognitionResult) =>
+      r.value == null ? -1 : String(r.value).replace('.', '').length * 100 + r.confidence;
     // Probeer een paar varianten en kies het meest overtuigende getal.
     for (const canvas of variants(gray)) {
       for (const psm of [PSM.SPARSE_TEXT, PSM.SINGLE_BLOCK]) {
@@ -149,13 +158,57 @@ class TesseractRecognizer implements MeterReadingRecognizer {
   }
 }
 
+/** Verkleint de foto voor verzending: lange zijde maximaal 1568 px, JPEG. */
+async function shrink(dataUrl: string): Promise<string> {
+  const img = new Image();
+  img.src = dataUrl;
+  await img.decode();
+  const scale = Math.min(1, 1568 / Math.max(img.naturalWidth, img.naturalHeight));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(img.naturalWidth * scale);
+  canvas.height = Math.round(img.naturalHeight * scale);
+  canvas.getContext('2d')!.drawImage(img, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL('image/jpeg', 0.85);
+}
+
+export class VisionRecognizer implements MeterReadingRecognizer {
+  constructor(
+    private url: string,
+    private fallback: MeterReadingRecognizer,
+  ) {}
+
+  async recognize(imageDataUrl: string): Promise<RecognitionResult> {
+    try {
+      const res = await fetch(this.url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ image: await shrink(imageDataUrl) }),
+        signal: AbortSignal.timeout(30000),
+      });
+      if (!res.ok) throw new Error(`status ${res.status}`);
+      const r = (await res.json()) as RecognitionResult;
+      const value = typeof r.value === 'number' && Number.isFinite(r.value) && r.value > 0 ? r.value : null;
+      return { value, text: String(r.text ?? ''), confidence: value == null ? 0 : Number(r.confidence) || 0 };
+    } catch {
+      // Serverfunctie niet bereikbaar: dan toch proberen in de browser
+      return this.fallback.recognize(imageDataUrl);
+    }
+  }
+}
+
 let instance: MeterReadingRecognizer | null = null;
+
+/** Adres van de serverfunctie die Claude de foto laat aflezen (leeg = alleen OCR in de browser). */
+const VISION_URL = import.meta.env.VITE_METER_OCR_URL as string | undefined;
 
 export function getMeterRecognizer(): MeterReadingRecognizer {
   // Tests kunnen tijdens ontwikkelen een eigen herkenner instellen.
-  const testHook = import.meta.env.DEV
-    ? (window as unknown as { __meterRecognizer?: MeterReadingRecognizer }).__meterRecognizer
-    : undefined;
-  if (testHook) return testHook;
-  return (instance ??= new TesseractRecognizer());
+  const dev = import.meta.env.DEV
+    ? (window as unknown as { __meterRecognizer?: MeterReadingRecognizer; __meterVisionUrl?: string })
+    : {};
+  if (dev.__meterRecognizer) return dev.__meterRecognizer;
+  if (dev.__meterVisionUrl) return new VisionRecognizer(dev.__meterVisionUrl, new TesseractRecognizer());
+  return (instance ??= VISION_URL
+    ? new VisionRecognizer(VISION_URL, new TesseractRecognizer())
+    : new TesseractRecognizer());
 }

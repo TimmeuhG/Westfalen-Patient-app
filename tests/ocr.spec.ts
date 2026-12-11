@@ -48,3 +48,30 @@ test('geen getal gevonden: patiënt vult zelf in', async ({ page }) => {
   await page.locator('#meterPhoto').setInputFiles(photo);
   await expect(page.getByText(/Wij konden de stand niet lezen/)).toBeVisible();
 });
+
+/**
+ * Echte tellerfoto's via de serverfunctie (Claude). De serverfunctie wordt hier nagebootst:
+ * de test controleert dat de app de echte foto verkleind als JPEG verstuurt en het antwoord toont.
+ * De afleeskwaliteit zelf wordt getest met server/meter-ocr (npm run eval).
+ */
+for (const [file, answer, shown] of [
+  ['urenteller-02891.png', { value: 2891, text: '02891|2', confidence: 94 }, '2.891 uur'],
+  ['lcd-devilbiss-111-4.png', { value: 111.4, text: '111.4', confidence: 88 }, '111,4 uur'],
+] as const) {
+  test(`echte foto ${file} gaat naar de serverfunctie`, async ({ page }) => {
+    const sent: string[] = [];
+    await page.addInitScript(() => {
+      (window as unknown as { __meterVisionUrl: string }).__meterVisionUrl = 'https://ocr.test/';
+    });
+    await page.route('https://ocr.test/', async (route) => {
+      sent.push((route.request().postDataJSON() as { image: string }).image);
+      await route.fulfill({ json: answer, headers: { 'Access-Control-Allow-Origin': '*' } });
+    });
+    await page.goto('/#/apparatuur/dev-con-01/tellerstand');
+    await page.locator('#meterPhoto').setInputFiles(`tests/fixtures/${file}`);
+    await expect(page.getByText('Op de foto lezen wij:')).toBeVisible();
+    await expect(page.getByText(shown).first()).toBeVisible();
+    expect(sent).toHaveLength(1);
+    expect(sent[0]).toMatch(/^data:image\/jpeg;base64,/);
+  });
+}
