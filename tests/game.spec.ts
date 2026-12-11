@@ -46,3 +46,15 @@ test('met springen gaat het paard over de hekjes en telt de score', async ({ pag
   });
   expect(Number(await page.getByTestId('game-score').innerText())).toBeGreaterThanOrEqual(3);
 });
+
+test('zuurstof raakt op: waarschuwing en daarna game over', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('westfalen-view-mode', 'game'));
+  await page.goto('/#/');
+  await expect(page.getByText(/vang de blauwe O₂-bubbels/)).toBeVisible();
+  await page.keyboard.press('Space');
+  await page.evaluate(() => (window as unknown as { __horseSetO2: (v: number) => void }).__horseSetO2(15));
+  await expect(page.getByText('Zuurstof bijna op! Vang een O₂-bubbel')).toBeVisible();
+  await page.evaluate(() => (window as unknown as { __horseSetO2: (v: number) => void }).__horseSetO2(0.5));
+  await expect(page.getByText('Oei, de zuurstof is op!')).toBeVisible();
+  await expect(page.getByTestId('game-o2')).toHaveText('0%');
+});
