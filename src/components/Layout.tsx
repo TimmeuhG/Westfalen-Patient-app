@@ -12,11 +12,11 @@ const navItems: { to: string; label: string; icon: IconName; end?: boolean }[] =
   { to: '/profiel', label: 'Profiel', icon: 'user' },
 ];
 
-type ViewMode = 'app' | 'portaal';
+export type ViewMode = 'app' | 'portaal';
 const VIEW_KEY = 'westfalen-view-mode';
 
 /** Weergave op grote schermen: app in telefoonframe of volledig portaal. Keuze wordt onthouden. */
-function useViewMode(): [ViewMode, (v: ViewMode) => void] {
+export function useViewMode(): [ViewMode, (v: ViewMode) => void] {
   const [view, setView] = useState<ViewMode>(() => (localStorage.getItem(VIEW_KEY) === 'portaal' ? 'portaal' : 'app'));
   return [
     view,
@@ -25,6 +25,22 @@ function useViewMode(): [ViewMode, (v: ViewMode) => void] {
       setView(v);
     },
   ];
+}
+
+/** Knop rechtsboven op grote schermen: app in telefoonframe of portaal. Ook op de inlogpagina. */
+export function ViewSwitch({ view, setView }: { view: ViewMode; setView: (v: ViewMode) => void }) {
+  return (
+    <div className="view-switch" role="group" aria-label="Weergave voor de demo">
+      <button type="button" aria-pressed={view === 'app'} onClick={() => setView('app')}>
+        <Icon name="device" size={22} />
+        App
+      </button>
+      <button type="button" aria-pressed={view === 'portaal'} onClick={() => setView('portaal')}>
+        <Icon name="list" size={22} />
+        Portaal
+      </button>
+    </div>
+  );
 }
 
 export function Layout() {
@@ -55,16 +71,7 @@ function AppShell() {
 
   return (
     <div className={`device-stage view-${view}`}>
-      <div className="view-switch" role="group" aria-label="Weergave voor de demo">
-        <button type="button" aria-pressed={view === 'app'} onClick={() => setView('app')}>
-          <Icon name="device" size={22} />
-          App
-        </button>
-        <button type="button" aria-pressed={view === 'portaal'} onClick={() => setView('portaal')}>
-          <Icon name="list" size={22} />
-          Portaal
-        </button>
-      </div>
+      <ViewSwitch view={view} setView={setView} />
       <div className="app">
         <a href="#main" className="skip-link">
           Direct naar de inhoud
