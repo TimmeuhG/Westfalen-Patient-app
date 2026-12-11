@@ -2596,3 +2596,62 @@ h2 {
     min-height: 130px;
   }
 }
+
+/* ---------- Welkomstvideo na inloggen ---------- */
+
+.intro-video {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  /* lucht en gras, zodat een staande video op een breed scherm mooi aansluit */
+  background: linear-gradient(180deg, #73aff7 0%, #9cc8f8 55%, #6fae3f 75%, #3f8a22 100%);
+  animation: intro-in 0.25s ease-out;
+}
+.intro-video video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.intro-video .intro-bg {
+  display: none;
+}
+@media (min-aspect-ratio: 3/4) {
+  .intro-video .intro-main {
+    object-fit: contain;
+  }
+  .intro-video .intro-bg {
+    display: block;
+    filter: blur(28px) saturate(1.1);
+    transform: scale(1.15);
+  }
+}
+.intro-skip {
+  position: absolute;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(24px, env(safe-area-inset-bottom));
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 55%);
+  color: var(--white);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.intro-skip:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+@keyframes intro-in {
+  from {
+    opacity: 0;
+  }
+}
