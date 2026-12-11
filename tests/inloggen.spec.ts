@@ -38,3 +38,23 @@ test('welkomstvideo na inloggen is over te slaan', async ({ page }) => {
   await intro.getByRole('button', { name: 'Overslaan' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Johanna');
 });
+
+test.describe('op een groot scherm', () => {
+  test.use({ viewport: { width: 1366, height: 900 }, isMobile: false, hasTouch: false, deviceScaleFactor: 1 });
+
+  test('inlogpagina heeft de keuze App / Portaal, en de keuze blijft na inloggen', async ({ page }) => {
+    await page.route('**/video/inloggen.mp4', () => new Promise(() => undefined));
+    await page.goto('/#/inloggen');
+    const sw = page.getByRole('group', { name: 'Weergave voor de demo' });
+    await sw.getByRole('button', { name: 'Portaal' }).click();
+    await expect(page.locator('.login-stage')).toHaveClass(/view-portaal/);
+    await expect(page.getByRole('complementary', { name: 'Nog geen account' })).toBeVisible();
+    await sw.getByRole('button', { name: 'App' }).click();
+    await expect(page.locator('.login-stage')).toHaveClass(/view-app/);
+    await expect(page.locator('.login-frame')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Inloggen als demopatiënt' }).click();
+    await page.getByRole('button', { name: 'Overslaan' }).click();
+    await expect(page.locator('.device-stage')).toHaveClass(/view-app/);
+  });
+});

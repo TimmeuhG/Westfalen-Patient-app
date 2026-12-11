@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { Icon } from '../components/Icon';
 import { demoSession } from '../components/Session';
+import { useViewMode, ViewSwitch } from '../components/Layout';
 
 /**
  * Inlogpagina voor de demo, in de opmaak van de Westfalen-portalen (tekst links, beeld rechts).
@@ -12,6 +13,7 @@ export function LoginScreen() {
   const location = useLocation();
   const [showAccountInfo, setShowAccountInfo] = useState(false);
   const [playing, setPlaying] = useState(false);
+  const [view, setView] = useViewMode();
   const from = (location.state as { from?: string } | null)?.from ?? '/';
 
   if (demoSession.isActive() && !playing) return <Navigate to="/" replace />;
@@ -29,7 +31,7 @@ export function LoginScreen() {
 
   if (playing) return <IntroVideo onDone={enterApp} />;
 
-  return (
+  const page = (
     <div className="login-page">
       <header className="login-header">
         <span className="brand-mark" aria-hidden="true">
@@ -88,6 +90,13 @@ export function LoginScreen() {
           </div>
         </aside>
       </div>
+    </div>
+  );
+
+  return (
+    <div className={`device-stage view-${view} login-stage`}>
+      <ViewSwitch view={view} setView={setView} />
+      {view === 'app' ? <div className="app login-frame">{page}</div> : page}
     </div>
   );
 }
