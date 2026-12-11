@@ -51,8 +51,8 @@ export function LoginScreen() {
             <div className="login-demo-note" role="note">
               <Icon name="info" size={24} />
               <p>
-                Dit is een <strong>demonstratie</strong>. U logt in als de fictieve patiënt Johanna de Vries-Bakker.
-                Vul hier nooit uw echte gegevens in.
+                Dit is een <strong>demonstratie</strong>. U logt in als de fictieve patiënt Johanna de Vries-Bakker. Vul
+                hier nooit uw echte gegevens in.
               </p>
             </div>
 
@@ -115,36 +115,28 @@ function IntroVideo({ onDone }: { onDone: () => void }) {
   const base = import.meta.env.BASE_URL;
   return (
     <div className="intro-video" role="dialog" aria-label="Welkom bij Mijn zuurstofzorg">
-      {/* Vervaagde kopie als achtergrond op brede schermen */}
-      <video
-        className="intro-bg"
-        src={`${base}video/inloggen.mp4`}
-        muted
-        playsInline
-        autoPlay
-        aria-hidden="true"
-        tabIndex={-1}
-      />
-      <video
-        ref={video}
-        className="intro-main"
-        src={`${base}video/inloggen.mp4`}
-        poster={`${base}video/inloggen-poster.jpg`}
-        muted
-        playsInline
-        autoPlay
-        preload="auto"
-        onEnded={finish}
-        onError={finish}
-        aria-hidden="true"
-      />
-      <p className="sr-only" role="status">
-        U bent ingelogd. De app opent zo.
-      </p>
-      <button type="button" className="intro-skip" onClick={finish}>
-        Overslaan
-        <Icon name="arrow-right" size={22} />
-      </button>
+      <div className="intro-phone">
+        <video
+          ref={video}
+          className="intro-main"
+          src={`${base}video/inloggen.mp4`}
+          poster={`${base}video/inloggen-poster.jpg`}
+          muted
+          playsInline
+          autoPlay
+          preload="auto"
+          onEnded={finish}
+          onError={finish}
+          aria-hidden="true"
+        />
+        <p className="sr-only" role="status">
+          U bent ingelogd. De app opent zo.
+        </p>
+        <button type="button" className="intro-skip" onClick={finish}>
+          Overslaan
+          <Icon name="arrow-right" size={22} />
+        </button>
+      </div>
     </div>
   );
 }
