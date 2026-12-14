@@ -168,16 +168,17 @@ test('geen monteursbezoek gepland', async ({ page }) => {
 
 test('apparatuur en accessoires tonen een afbeelding', async ({ page }) => {
   await page.goto('/#/apparatuur');
-  for (const alt of ['Stationaire zuurstofconcentrator met display', 'Patiënt met de Inogen Rove 6 onderweg']) {
+  for (const alt of ['DeVilbiss C525 zuurstofconcentrator', 'Inogen Rove 6 met accu']) {
     const img = page.getByRole('img', { name: alt });
     await expect(img).toBeVisible();
-    expect(await img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
+    // Webshopfoto's staan in de app zelf (geen hotlink), zodat ze altijd laden.
+    expect(await img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0 && i.src.includes('img/webshop/'))).toBe(true);
   }
   await expect(page.getByText('Inogen Rove 6')).toBeVisible();
   await page.goto('/#/accessoires');
-  const img = page.getByRole('img', { name: 'Neusbril' });
+  const img = page.getByRole('img', { name: 'Intersurgical neusbril voor volwassenen' });
   await expect(img).toBeVisible();
-  expect(await img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
+  expect(await img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0 && i.src.includes('img/webshop/'))).toBe(true);
 });
 
 test('tekstgrootte kan groter en blijft bewaard', async ({ page }) => {

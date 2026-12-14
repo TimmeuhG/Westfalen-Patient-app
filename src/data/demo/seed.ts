@@ -35,7 +35,7 @@ export interface DemoState {
   counter: number;
 }
 
-export const DEMO_STATE_VERSION = 7;
+export const DEMO_STATE_VERSION = 8;
 
 function isoDate(offsetDays: number, from = new Date()): string {
   const d = new Date(from);
@@ -108,13 +108,15 @@ export function createDemoState(scenario: DemoScenario = 'standaard'): DemoState
     {
       id: DEVICE_CONCENTRATOR,
       name: 'Stationaire zuurstofconcentrator',
-      model: 'Concentrator voor thuis, op netstroom',
+      model: 'DeVilbiss C525',
       serialNumber: 'DEMO-CON-204518',
       kind: 'stationair',
       summary: 'Haalt zuurstof uit de lucht in huis. Staat vast op één plek en werkt op het stopcontact.',
+      // Productfoto's uit de webshop van Westfalen Medical (westfalenmedical.com/zuurstof), met toestemming.
       image: {
-        src: 'img/apparatuur/stationaire-concentrator.svg',
-        alt: 'Stationaire zuurstofconcentrator met display',
+        src: 'img/webshop/c525.jpg',
+        alt: 'DeVilbiss C525 zuurstofconcentrator',
+        fallbackSrc: 'img/apparatuur/stationaire-concentrator.svg',
       },
       nextMaintenanceDate: workday(5),
       // Voorbeelduitleg voor de demo; definitieve teksten komen van Westfalen Medical.
@@ -140,10 +142,9 @@ export function createDemoState(scenario: DemoScenario = 'standaard'): DemoState
       serialNumber: 'DEMO-POR-883072',
       kind: 'mobiel',
       summary: 'Draagbaar apparaat voor onderweg. Werkt op een oplaadbare accu en geeft zuurstof bij elke inademing.',
-      // Foto van westfalenmedical.nl, gebruikt met toestemming van Westfalen Medical.
       image: {
-        src: 'https://westfalenmedical.com/wp-content/uploads/2025/09/InogenRove6-1024x1024.jpg',
-        alt: 'Patiënt met de Inogen Rove 6 onderweg',
+        src: 'img/webshop/rove6.jpg',
+        alt: 'Inogen Rove 6 met accu',
         fallbackSrc: 'img/apparatuur/mobiele-concentrator.svg',
       },
       nextMaintenanceDate: null,
@@ -297,46 +298,73 @@ export const accessoryCatalog: Accessory[] = [
   {
     id: 'acc-neusbril',
     name: 'Neusbril',
-    description: 'Zacht slangetje met twee neusstukjes. Wij adviseren de neusbril één keer per week te vervangen.',
+    description: 'Intersurgical neusbril voor volwassenen. Zacht slangetje met twee neusstukjes. Wij adviseren de neusbril één keer per week te vervangen.',
     deviceIds: [DEVICE_CONCENTRATOR, DEVICE_PORTABLE],
     maxQuantity: 8,
     unit: 'stuk',
-    image: { src: 'img/apparatuur/neusbril.svg', alt: 'Neusbril' },
+    image: { src: 'img/webshop/neusbril.jpg', alt: 'Intersurgical neusbril voor volwassenen', fallbackSrc: 'img/apparatuur/neusbril.svg' },
   },
   {
     id: 'acc-slang',
-    name: 'Zuurstofslang',
-    description: 'Verlengslang tussen apparaat en neusbril, zodat u vrij door uw huis kunt lopen.',
+    name: 'Zuurstofslang 12 meter',
+    description: 'Doorzichtige verlengslang tussen apparaat en neusbril, zodat u vrij door uw huis kunt lopen.',
     deviceIds: [DEVICE_CONCENTRATOR],
     maxQuantity: 2,
     unit: 'stuk',
-    image: { src: 'img/apparatuur/zuurstofslang.svg', alt: 'Opgerolde zuurstofslang' },
+    image: { src: 'img/webshop/slang.jpg', alt: 'Opgerolde doorzichtige zuurstofslang', fallbackSrc: 'img/apparatuur/zuurstofslang.svg' },
   },
   {
     id: 'acc-connector',
-    name: 'Connector',
-    description: 'Koppelstuk om twee zuurstofslangen aan elkaar te maken.',
+    name: 'Draaiconnector',
+    description: 'Koppelstuk om twee zuurstofslangen aan elkaar te maken. Draait mee, zodat de slang niet in de knoop raakt.',
     deviceIds: [DEVICE_CONCENTRATOR],
     maxQuantity: 4,
     unit: 'stuk',
-    image: { src: 'img/apparatuur/connector.svg', alt: 'Koppelstuk voor zuurstofslangen' },
+    image: { src: 'img/webshop/connector.jpg', alt: 'Draaiconnector voor zuurstofslangen', fallbackSrc: 'img/apparatuur/connector.svg' },
   },
   {
     id: 'acc-masker',
     name: 'Zuurstofmasker',
-    description: 'Masker over neus en mond. Alleen als uw arts dit heeft voorgeschreven.',
+    description: 'Intersurgical masker over neus en mond voor volwassenen. Alleen als uw arts dit heeft voorgeschreven.',
     deviceIds: [DEVICE_CONCENTRATOR],
     maxQuantity: 2,
     unit: 'stuk',
-    image: { src: 'img/apparatuur/zuurstofmasker.svg', alt: 'Zuurstofmasker' },
+    image: { src: 'img/webshop/masker.jpg', alt: 'Zuurstofmasker voor volwassenen', fallbackSrc: 'img/apparatuur/zuurstofmasker.svg' },
+  },
+  {
+    id: 'acc-inlaatfilter',
+    name: 'Inlaatfilter',
+    description: 'Filter dat stof uit de aangezogen lucht houdt. Vervang het als het vuil is of als wij dat aangeven.',
+    deviceIds: [DEVICE_CONCENTRATOR],
+    maxQuantity: 2,
+    unit: 'stuk',
+    image: { src: 'img/webshop/inlaatfilter.jpg', alt: 'Inlaatfilter voor de DeVilbiss-concentrator' },
+  },
+  {
+    id: 'acc-groffilter',
+    name: 'Groffilter',
+    description: 'Zwart sponsje aan de buitenkant van het apparaat. U kunt het uitspoelen; bestel een nieuw als het kapot is.',
+    deviceIds: [DEVICE_CONCENTRATOR],
+    maxQuantity: 2,
+    unit: 'stuk',
+    image: { src: 'img/webshop/groffilter.jpg', alt: 'Zwart groffilter van schuimrubber' },
   },
   {
     id: 'acc-draagtas',
     name: 'Draagtas',
-    description: 'Schoudertas voor uw mobiele concentrator, ter vervanging van een versleten tas.',
+    description: 'Schoudertas voor de Inogen Rove 6, ter vervanging van een versleten tas.',
     deviceIds: [DEVICE_PORTABLE],
     maxQuantity: 1,
     unit: 'stuk',
-    image: { src: 'img/apparatuur/draagtas.svg', alt: 'Draagtas voor de mobiele concentrator' },
+    image: { src: 'img/webshop/draagtas.jpg', alt: 'Zwarte draagtas voor de Inogen Rove 6', fallbackSrc: 'img/apparatuur/draagtas.svg' },
+  },
+  {
+    id: 'acc-rugzak',
+    name: 'Rugzak',
+    description: 'Rugzak voor de Inogen Rove 6, zodat u beide handen vrij hebt.',
+    deviceIds: [DEVICE_PORTABLE],
+    maxQuantity: 1,
+    unit: 'stuk',
+    image: { src: 'img/webshop/rugzak.jpg', alt: 'Rugzak met de Inogen Rove 6 erin' },
   },
 ];
