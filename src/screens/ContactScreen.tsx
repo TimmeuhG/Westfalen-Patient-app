@@ -1,6 +1,9 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
+import { triage } from '../assistant/triage';
 import { Icon } from '../components/Icon';
+import { MicButton } from '../components/MicButton';
+import { UrgencyNotice } from '../components/UrgencyNotice';
 import { PhotoPicker } from '../components/PhotoPicker';
 import {
   Badge,
@@ -18,7 +21,7 @@ import {
 import { config } from '../config';
 import { errorMessage, useAsync, useData } from '../data/DataContext';
 import { contactSubjectLabel, formatDateTime } from '../data/format';
-import type { CallbackRequest, ContactQuestion, ContactSubject, DayPart } from '../data/types';
+import type { CallbackRequest, ContactQuestion, ContactSubject, DayPart, Urgency } from '../data/types';
 import { QUESTION_MAX, validatePhone, validateQuestion } from '../data/validation';
 
 const subjects: ContactSubject[] = ['levering', 'apparatuur', 'onderhoud', 'accessoires', 'overig'];
@@ -27,12 +30,28 @@ export function ContactScreen() {
   const { service, refresh } = useData();
   const questions = useAsync((s) => s.contact.listQuestions());
   const [subject, setSubject] = useState<ContactSubject | ''>('');
+  /** Wie koos het onderwerp: de patiënt zelf, of de slimme assistent op basis van de tekst */
+  const [subjectSource, setSubjectSource] = useState<'user' | 'ai' | null>(null);
   const [message, setMessage] = useState('');
   const [photo, setPhoto] = useState<string | null>(null);
   const [errors, setErrors] = useState<{ subject?: string | null; message?: string | null }>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState<ContactQuestion | null>(null);
+
+  // Slimme triage: onderwerp en urgentie volgen uit de tekst zodra die lang genoeg is.
+  const t = useMemo(() => (message.trim().length >= 10 ? triage(message) : null), [message]);
+  useEffect(() => {
+    if (subjectSource === 'user') return;
+    if (t?.subject) {
+      setSubject(t.subject);
+      setSubjectSource('ai');
+      setErrors((er) => ({ ...er, subject: null }));
+    } else if (!t && subjectSource === 'ai') {
+      setSubject('');
+      setSubjectSource(null);
+    }
+  }, [t, subjectSource]);
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -45,9 +64,16 @@ export function ContactScreen() {
     setSending(true);
     setSubmitError(null);
     try {
-      const q = await service.contact.submitQuestion({ subject, message, photo });
+      const q = await service.contact.submitQuestion({
+        subject,
+        message,
+        photo,
+        urgency: t?.urgency ?? 'normaal',
+        subjectSuggested: subjectSource === 'ai',
+      });
       setSent(q);
       setSubject('');
+      setSubjectSource(null);
       setMessage('');
       setPhoto(null);
       refresh();
@@ -65,6 +91,17 @@ export function ContactScreen() {
         back="/"
         intro="Wij helpen u graag verder. Bel ons, of stel uw vraag via het formulier."
       />
+
+      <Link to="/assistent" className="assistant-banner assistant-banner-small">
+        <span className="assistant-banner-icon" aria-hidden="true">
+          <Icon name="sparkle" size={26} />
+        </span>
+        <span className="assistant-banner-text">
+          <span className="assistant-banner-title">Direct antwoord?</span>
+          <span className="assistant-banner-hint">Vraag het de digitale assistent</span>
+        </span>
+        <Icon name="arrow-right" size={24} />
+      </Link>
 
       <section className="card call-card" aria-labelledby="call-heading">
         <h2 id="call-heading">Bel ons</h2>
@@ -91,7 +128,13 @@ export function ContactScreen() {
               <br />
               Ontvangstnummer: <strong className="mono">{sent.reference}</strong>
             </p>
-            <p>Wij nemen binnen 2 werkdagen contact met u op.</p>
+            {sent.urgency && sent.urgency !== 'normaal' ? (
+              <p>
+                Wij hebben uw vraag <strong>met voorrang</strong> doorgezet. Kan het niet wachten? Bel ons dan direct.
+              </p>
+            ) : (
+              <p>Wij nemen binnen 2 werkdagen contact met u op.</p>
+            )}
             <button type="button" className="btn btn-secondary" onClick={() => setSent(null)}>
               Nog een vraag stellen
             </button>
@@ -99,33 +142,6 @@ export function ContactScreen() {
         ) : (
           <form className="card stack-sm" onSubmit={onSubmit} noValidate>
             <FormError message={submitError} />
-            <fieldset
-              className={`radio-group${errors.subject ? ' field-invalid' : ''}`}
-              aria-describedby={errors.subject ? 'subject-error' : undefined}
-            >
-              <legend>Waar gaat uw vraag over?</legend>
-              {subjects.map((s) => (
-                <label key={s} className={subject === s ? 'selected' : undefined}>
-                  <input
-                    type="radio"
-                    name="subject"
-                    value={s}
-                    checked={subject === s}
-                    onChange={() => {
-                      setSubject(s);
-                      setErrors((er) => ({ ...er, subject: null }));
-                    }}
-                  />
-                  {contactSubjectLabel[s]}
-                </label>
-              ))}
-              {errors.subject && (
-                <p className="field-error" id="subject-error">
-                  <Icon name="alert" size={20} />
-                  {errors.subject}
-                </p>
-              )}
-            </fieldset>
             <Field
               id="message"
               label="Uw vraag"
@@ -145,6 +161,50 @@ export function ContactScreen() {
                 aria-describedby={describedBy('message', true, errors.message)}
               />
             </Field>
+            <div className="button-row">
+              <MicButton
+                label="Inspreken"
+                onText={(text) => {
+                  setMessage(text);
+                  if (errors.message) setErrors((er) => ({ ...er, message: null }));
+                }}
+              />
+            </div>
+            {t && <TriageHint urgency={t.urgency} reason={t.reason} />}
+            <fieldset
+              className={`radio-group${errors.subject ? ' field-invalid' : ''}`}
+              aria-describedby={errors.subject ? 'subject-error' : undefined}
+            >
+              <legend>Waar gaat uw vraag over?</legend>
+              {subjectSource === 'ai' && subject && (
+                <p className="ai-hint" role="status">
+                  <Icon name="sparkle" size={20} />
+                  Automatisch gekozen op basis van uw vraag. Klopt het niet? Kies een ander onderwerp.
+                </p>
+              )}
+              {subjects.map((s) => (
+                <label key={s} className={subject === s ? 'selected' : undefined}>
+                  <input
+                    type="radio"
+                    name="subject"
+                    value={s}
+                    checked={subject === s}
+                    onChange={() => {
+                      setSubject(s);
+                      setSubjectSource('user');
+                      setErrors((er) => ({ ...er, subject: null }));
+                    }}
+                  />
+                  {contactSubjectLabel[s]}
+                </label>
+              ))}
+              {errors.subject && (
+                <p className="field-error" id="subject-error">
+                  <Icon name="alert" size={20} />
+                  {errors.subject}
+                </p>
+              )}
+            </fieldset>
             <PhotoPicker
               id="questionPhoto"
               label="Foto toevoegen"
@@ -173,9 +233,13 @@ export function ContactScreen() {
           <article key={q.id} className="card" aria-label={`Vraag ${q.reference}`}>
             <div className="card-top">
               <h3>{contactSubjectLabel[q.subject]}</h3>
-              <Badge tone={q.status === 'beantwoord' ? 'success' : 'info'}>
-                {q.status === 'beantwoord' ? 'Beantwoord' : 'Ontvangen'}
-              </Badge>
+              <span className="badge-row">
+                {q.urgency === 'spoed' && <Badge tone="warning">Voorrang</Badge>}
+                {q.urgency === 'acuut' && <Badge tone="danger">Acuut</Badge>}
+                <Badge tone={q.status === 'beantwoord' ? 'success' : 'info'}>
+                  {q.status === 'beantwoord' ? 'Beantwoord' : 'Ontvangen'}
+                </Badge>
+              </span>
             </div>
             <p className="quote">{q.message}</p>
             {q.photo && <img className="photo-thumb" src={q.photo} alt="Meegestuurde foto" />}
@@ -310,5 +374,17 @@ export function DeathReportLink() {
         </Link>
       </div>
     </section>
+  );
+}
+
+/** Uitkomst van de slimme triage onder het tekstveld. */
+function TriageHint({ urgency, reason }: { urgency: Urgency; reason: string | null }) {
+  if (urgency !== 'normaal') return <UrgencyNotice urgency={urgency} reason={reason} />;
+  if (!reason) return null;
+  return (
+    <p className="ai-hint ai-hint-ok" role="status">
+      <Icon name="check" size={20} />
+      {reason}
+    </p>
   );
 }

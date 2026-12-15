@@ -145,6 +145,9 @@ export interface AccessoryRequest {
 
 export type ContactSubject = 'levering' | 'apparatuur' | 'onderhoud' | 'accessoires' | 'overig';
 
+/** Urgentie volgens de slimme triage: normaal (kan wachten), spoed (bel ons), acuut (bel 112). */
+export type Urgency = 'normaal' | 'spoed' | 'acuut';
+
 export interface ContactQuestion {
   id: string;
   reference: string;
@@ -153,6 +156,10 @@ export interface ContactQuestion {
   createdAt: string;
   status: 'ontvangen' | 'beantwoord';
   photo?: string | null;
+  /** Urgentie volgens de triage, zodat de backoffice dringende vragen eerst oppakt */
+  urgency?: Urgency;
+  /** Het onderwerp is door de assistent gekozen (en niet aangepast door de patiënt) */
+  subjectSuggested?: boolean;
 }
 
 export type DayPart = 'ochtend' | 'middag';
@@ -238,6 +245,8 @@ export interface NewContactQuestion {
   subject: ContactSubject;
   message: string;
   photo?: string | null;
+  urgency?: Urgency;
+  subjectSuggested?: boolean;
 }
 
 export type NewChangeRequest =

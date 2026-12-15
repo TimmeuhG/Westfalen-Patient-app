@@ -1,6 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { adviseAccessories, type AccessoryAdvice } from '../assistant/accessoryAdvice';
 import { Icon } from '../components/Icon';
+import { MicButton } from '../components/MicButton';
+import { UrgencyNotice } from '../components/UrgencyNotice';
 import { Steps } from '../components/Steps';
 import {
   Badge,
@@ -16,7 +19,7 @@ import {
 } from '../components/ui';
 import { errorMessage, useAsync, useData } from '../data/DataContext';
 import { accessoryStatusLabel, formatAddress, formatDateTime } from '../data/format';
-import type { AccessoryRequest, AccessoryRequestStatus, Device } from '../data/types';
+import type { Accessory, AccessoryRequest, AccessoryRequestStatus, Device } from '../data/types';
 
 const statusTone: Record<AccessoryRequestStatus, BadgeTone> = {
   aanvraag_ontvangen: 'info',
@@ -33,6 +36,7 @@ export function AccessoriesScreen() {
   const list = devices.data ?? [];
   const selectedId = params.get('apparaat') ?? list[0]?.id;
   const device = list.find((d) => d.id === selectedId) ?? list[0];
+  const preselect = params.get('kies');
 
   return (
     <div className="stack">
@@ -47,6 +51,13 @@ export function AccessoriesScreen() {
         <EmptyState icon="device" title="Er zijn geen apparaten aan u gekoppeld">
           <p>Daarom kunt u nu geen accessoires bestellen.</p>
         </EmptyState>
+      )}
+      {list.length > 0 && (
+        <AdviceCard
+          devices={list}
+          initial={params.get('advies') ?? ''}
+          onChoose={(deviceId, accessoryId) => setParams({ apparaat: deviceId, kies: accessoryId }, { replace: true })}
+        />
       )}
       {device && (
         <>
@@ -71,7 +82,7 @@ export function AccessoriesScreen() {
               ))}
             </fieldset>
           )}
-          <OrderFlow key={device.id} device={device} />
+          <OrderFlow key={`${device.id}-${preselect ?? ''}`} device={device} preselect={preselect} />
         </>
       )}
       {devices.data && <RequestOverview devices={list} />}
@@ -81,12 +92,19 @@ export function AccessoriesScreen() {
 
 type Step = 'choose' | 'review' | 'done';
 
-function OrderFlow({ device }: { device: Device }) {
+function OrderFlow({ device, preselect }: { device: Device; preselect: string | null }) {
   const { service, refresh } = useData();
   const accessories = useAsync((s) => s.orders.listAccessories(device.id), [device.id]);
   const patient = useAsync((s) => s.patient.getPatient());
   const changes = useAsync((s) => s.patient.listChangeRequests());
-  const [qty, setQty] = useState<Record<string, number>>({});
+  const [qty, setQty] = useState<Record<string, number>>(() => (preselect ? { [preselect]: 1 } : {}));
+  const listRef = useRef<HTMLElement>(null);
+
+  // Gekozen vanuit het advies: scroll naar het product, zodat de patiënt ziet dat het al is aangevinkt.
+  useEffect(() => {
+    if (!preselect || !accessories.data) return;
+    listRef.current?.querySelector(`#acc-${preselect}`)?.closest('li')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, [preselect, accessories.data]);
   const [step, setStep] = useState<Step>('choose');
   const [addressOk, setAddressOk] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -226,7 +244,7 @@ function OrderFlow({ device }: { device: Device }) {
   return (
     <>
       <Steps current={1} labels={['Kiezen', 'Controleren', 'Aangevraagd']} />
-      <section className="stack-sm" aria-labelledby="acc-heading">
+      <section className="stack-sm" aria-labelledby="acc-heading" ref={listRef}>
         <h2 id="acc-heading">Passend bij: {device.name}</h2>
         <p className="subtle">
           Deze producten vallen onder de vergoede zorg, als u voldoet aan de richtlijnen van uw zorgverzekeraar. Extra
@@ -327,5 +345,169 @@ function RequestOverview({ devices }: { devices: Device[] }) {
           </article>
         ))}
     </section>
+  );
+}
+
+/**
+ * Accessoire-advies: de patiënt beschrijft in eigen woorden wat er speelt
+ * en krijgt de producten die bij de eigen apparatuur passen.
+ */
+function AdviceCard({
+  devices,
+  initial,
+  onChoose,
+}: {
+  devices: Device[];
+  initial: string;
+  onChoose: (deviceId: string, accessoryId: string) => void;
+}) {
+  const { service } = useData();
+  const [text, setText] = useState(initial);
+  const [advice, setAdvice] = useState<AccessoryAdvice | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [open, setOpen] = useState(!!initial);
+
+  async function run(complaint: string) {
+    if (complaint.trim().length < 3) {
+      setError('Beschrijf in een paar woorden wat er is, bijvoorbeeld: mijn neus is droog.');
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      const byDevice: Record<string, Accessory[]> = {};
+      for (const d of devices) byDevice[d.id] = await service.orders.listAccessories(d.id);
+      await new Promise((r) => setTimeout(r, 500));
+      setAdvice(adviseAccessories(complaint, devices, byDevice));
+    } catch (e) {
+      setError(errorMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  // Vanuit de assistent: advies direct tonen.
+  useEffect(() => {
+    if (initial) void run(initial);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initial]);
+
+  function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    void run(text);
+  }
+
+  if (!open)
+    return (
+      <button type="button" className="assistant-banner assistant-banner-small" onClick={() => setOpen(true)}>
+        <span className="assistant-banner-icon" aria-hidden="true">
+          <Icon name="sparkle" size={26} />
+        </span>
+        <span className="assistant-banner-text">
+          <span className="assistant-banner-title">Weet u niet wat u nodig heeft?</span>
+          <span className="assistant-banner-hint">Vertel wat er is, wij geven advies</span>
+        </span>
+        <Icon name="arrow-right" size={24} />
+      </button>
+    );
+
+  return (
+    <section className="card stack-sm advice-card" aria-labelledby="advice-heading">
+      <h2 id="advice-heading" className="h3">
+        <Icon name="sparkle" size={24} /> Advies op maat
+      </h2>
+      <form className="stack-sm" onSubmit={onSubmit} noValidate aria-label="Accessoire-advies">
+        <div className="field">
+          <label htmlFor="adviceInput">Wat merkt u, of wat wilt u kunnen?</label>
+          <p className="field-hint" id="adviceInput-hint">
+            Bijvoorbeeld: mijn neus is droog, de slang is te kort of de neusbril knelt achter mijn oren.
+          </p>
+          <input
+            id="adviceInput"
+            type="text"
+            value={text}
+            aria-describedby="adviceInput-hint"
+            onChange={(e) => {
+              setText(e.target.value);
+              setError(null);
+            }}
+          />
+        </div>
+        <FormError message={error} />
+        <div className="button-row">
+          <button type="submit" className="btn btn-primary" disabled={busy}>
+            <Icon name="sparkle" />
+            {busy ? 'Even kijken…' : 'Geef advies'}
+          </button>
+          <MicButton
+            onText={(t, final) => {
+              setText(t);
+              if (final) void run(t);
+            }}
+          />
+        </div>
+      </form>
+
+      {advice && !busy && <AdviceResult advice={advice} onChoose={onChoose} />}
+    </section>
+  );
+}
+
+function AdviceResult({ advice, onChoose }: { advice: AccessoryAdvice; onChoose: (deviceId: string, accessoryId: string) => void }) {
+  if (advice.triage.urgency !== 'normaal')
+    return <UrgencyNotice urgency={advice.triage.urgency} reason={advice.triage.reason} />;
+  if (advice.suggestions.length === 0 && advice.webshop.length === 0)
+    return (
+      <div className="stack-sm" role="status">
+        <p>
+          Ik weet niet zeker welk product u helpt. Kijk hieronder bij de accessoires van uw apparaat, of{' '}
+          <Link to="/contact">stel uw vraag aan een medewerker</Link>.
+        </p>
+      </div>
+    );
+  return (
+    <div className="stack-sm" role="status" aria-label="Advies">
+      <p>
+        Ik begrijp dat <strong>{advice.understood[0]}</strong>. Dit past bij uw apparatuur:
+      </p>
+      <ul className="advice-list">
+        {advice.suggestions.map((s) => (
+          <li key={s.accessory.id} className="advice-item">
+            <ProductImage image={s.accessory.image} size="sm" />
+            <div className="advice-text">
+              <h3 className="h4">{s.accessory.name}</h3>
+              <p className="subtle">Voor uw {s.device.name.toLowerCase()}</p>
+              <p>{s.why}</p>
+            </div>
+            <button type="button" className="btn btn-secondary btn-small" onClick={() => onChoose(s.device.id, s.accessory.id)}>
+              <Icon name="plus" size={20} />
+              Kies<span className="sr-only"> {s.accessory.name}</span>
+            </button>
+          </li>
+        ))}
+        {advice.webshop.map((w) => (
+          <li key={w.url} className="advice-item">
+            <ProductImage image={w.image} size="sm" />
+            <div className="advice-text">
+              <h3 className="h4">{w.name}</h3>
+              <p className="subtle">In de webshop, niet vergoed</p>
+              <p>{w.text}</p>
+            </div>
+            <a href={w.url} target="_blank" rel="noreferrer" className="btn btn-ghost btn-small">
+              Webshop<span className="sr-only"> {w.name} (opent nieuw venster)</span>
+              <Icon name="arrow-right" size={20} />
+            </a>
+          </li>
+        ))}
+      </ul>
+      {advice.tips.length > 0 && (
+        <InfoNote>
+          <p>
+            <strong>Tip:</strong> {advice.tips[0]}
+          </p>
+        </InfoNote>
+      )}
+    </div>
   );
 }

@@ -4,6 +4,7 @@ import { Layout } from './components/Layout';
 import { RequireLogin } from './components/Session';
 import { LoginScreen } from './screens/LoginScreen';
 import { DataProvider } from './data/DataContext';
+import { AssistantScreen } from './screens/AssistantScreen';
 import { AccessoriesScreen } from './screens/AccessoriesScreen';
 import { AppointmentsScreen } from './screens/AppointmentsScreen';
 import { ContactScreen } from './screens/ContactScreen';
@@ -36,6 +37,7 @@ export function App() {
               <Route path="tellerstand" element={<MeterReadingScreen />} />
               <Route path="accessoires" element={<AccessoriesScreen />} />
               <Route path="contact" element={<ContactScreen />} />
+              <Route path="assistent" element={<AssistantScreen />} />
               <Route path="profiel" element={<ProfileScreen />} />
               <Route path="overlijden-melden" element={<DeathReportScreen />} />
               <Route path="*" element={<Navigate to="/" replace />} />
