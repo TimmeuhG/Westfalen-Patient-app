@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { createAssistant, SUGGESTED_QUESTIONS, type AssistantAnswer } from '../assistant/Assistant';
-import { canSpeak, speak, stopSpeaking } from '../assistant/speech';
+import { canSpeak, preferredVoiceName, setPreferredVoiceName, speak, stopSpeaking, useDutchVoices, voiceScore } from '../assistant/speech';
 import { Icon } from '../components/Icon';
 import { MicButton } from '../components/MicButton';
 import { PageHeader, ProductImage } from '../components/ui';
@@ -131,6 +131,8 @@ export function AssistantScreen() {
           </button>
         )}
       </div>
+
+      {readAloud && <VoicePicker />}
 
       <section className="chat" aria-label="Gesprek met de assistent" aria-live="polite">
         <div className="chat-bubble chat-assistent">
@@ -285,6 +287,51 @@ function AnswerBubble({ answer, speaking, onReadOut }: { answer: AssistantAnswer
           </button>
         )}
       </div>
+    </div>
+  );
+}
+
+/** Keuze van de voorleesstem. De beste stem van het apparaat staat bovenaan en is standaard gekozen. */
+function VoicePicker() {
+  const voices = useDutchVoices();
+  const [name, setName] = useState<string>(() => preferredVoiceName() ?? '');
+  if (voices.length === 0) return null;
+  const current = voices.find((v) => v.name === name) ?? voices[0];
+  const natural = voiceScore(voices[0]) >= 50;
+  return (
+    <div className="voice-picker">
+      <div className="field">
+        <label htmlFor="voiceSelect">Stem</label>
+        <select
+          id="voiceSelect"
+          value={current.name}
+          onChange={(e) => {
+            setName(e.target.value);
+            setPreferredVoiceName(e.target.value === voices[0].name ? null : e.target.value);
+            speak('Goedemiddag, ik ben de assistent van Westfalen Medical. Waarmee kan ik u helpen?');
+          }}
+        >
+          {voices.map((v, i) => (
+            <option key={v.name} value={v.name}>
+              {v.name.replace(/^(Microsoft|Google)\s+/, '').replace(/\s*-\s*Dutch.*$/, '')}
+              {i === 0 ? ' (aanbevolen)' : ''}
+            </option>
+          ))}
+        </select>
+      </div>
+      <button
+        type="button"
+        className="btn btn-secondary btn-small"
+        onClick={() => speak('Goedemiddag, ik ben de assistent van Westfalen Medical. Waarmee kan ik u helpen?')}
+      >
+        <Icon name="speaker" size={20} />
+        Probeer stem
+      </button>
+      {!natural && (
+        <p className="subtle voice-tip">
+          Tip: in Microsoft Edge en Google Chrome klinkt de stem natuurlijker dan in andere browsers.
+        </p>
+      )}
     </div>
   );
 }

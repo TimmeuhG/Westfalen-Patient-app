@@ -84,3 +84,20 @@ test('accessoire-advies op basis van een klacht', async ({ page }) => {
   await expect(page.getByRole('status', { name: 'Advies' })).toContainText('Rugzak');
   await expect(page.getByRole('status', { name: 'Advies' })).toContainText('mobiele zuurstofconcentrator');
 });
+
+test('voorleestekst klinkt natuurlijk: tijden en nummers uitgeschreven', async ({ page }) => {
+  await page.goto('/#/assistent');
+  const out = await page.evaluate(async () => {
+    const m = await import('/src/assistant/speech.ts');
+    return [
+      m.toSpeech('Uw volgende zuurstoflevering is morgen, tussen 08.00 en 12.00 uur.'),
+      m.toSpeech('De monteur komt verwacht tussen 10.30 en 12.00 uur.'),
+      m.toSpeech('U kunt ons bellen op 0800 123 45 67.'),
+      m.toSpeech('Bel direct 112.'),
+    ];
+  });
+  expect(out[0]).toContain('tussen acht en twaalf uur');
+  expect(out[1]).toContain('tussen half elf en twaalf uur');
+  expect(out[2]).toContain('nul achthonderd, 1 2 3, 4 5, 6 7');
+  expect(out[3]).toContain('één één twee');
+});

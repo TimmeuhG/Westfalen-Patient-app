@@ -93,25 +93,154 @@ export function useSpeechInput(onText: (text: string, final: boolean) => void) {
   return { listening, error, start, stop, supported: canListen() };
 }
 
-function dutchVoice(): SpeechSynthesisVoice | undefined {
-  const voices = window.speechSynthesis.getVoices();
-  return voices.find((v) => v.lang === 'nl-NL') ?? voices.find((v) => v.lang.startsWith('nl'));
+/* ---------- Voorlezen ---------- */
+
+const VOICE_PREF_KEY = 'westfalen-assistent-stem';
+
+/**
+ * Score per stem: hoe natuurlijker, hoe hoger. Neurale stemmen klinken veel menselijker dan de
+ * standaard systeemstem: Edge 'Online (Natural)' (Fenna, Colette, Maarten), Google Nederlands (Chrome),
+ * Apple 'Premium'/'Enhanced' (Xander, Claire, Ellen).
+ */
+export function voiceScore(v: SpeechSynthesisVoice): number {
+  if (!v.lang.toLowerCase().startsWith('nl')) return -1;
+  const n = v.name.toLowerCase();
+  let score = v.lang === 'nl-NL' ? 10 : 5; // nl-BE klinkt Vlaams
+  if (n.includes('natural')) score += 100;
+  if (n.includes('online')) score += 40;
+  if (n.includes('premium')) score += 80;
+  if (n.includes('enhanced') || n.includes('verbeterd')) score += 60;
+  if (n.includes('google')) score += 50;
+  if (/fenna|colette|maarten|xander|claire|ellen/.test(n)) score += 10;
+  if (n.includes('compact') || n.includes('espeak')) score -= 30;
+  return score;
 }
 
-/** Leest tekst voor in het Nederlands, iets rustiger dan normaal. */
-export function speak(text: string, onEnd?: () => void) {
+/** Nederlandse stemmen, beste eerst. */
+export function dutchVoices(): SpeechSynthesisVoice[] {
+  if (!canSpeak()) return [];
+  return window.speechSynthesis
+    .getVoices()
+    .filter((v) => voiceScore(v) >= 0)
+    .sort((a, b) => voiceScore(b) - voiceScore(a));
+}
+
+export function preferredVoiceName(): string | null {
+  return localStorage.getItem(VOICE_PREF_KEY);
+}
+
+export function setPreferredVoiceName(name: string | null) {
+  if (name) localStorage.setItem(VOICE_PREF_KEY, name);
+  else localStorage.removeItem(VOICE_PREF_KEY);
+}
+
+function pickVoice(): SpeechSynthesisVoice | undefined {
+  const voices = dutchVoices();
+  const pref = preferredVoiceName();
+  return voices.find((v) => v.name === pref) ?? voices[0];
+}
+
+/** Stemmen laden in sommige browsers pas na een moment; wacht daar maximaal 1,5 seconde op. */
+function voicesReady(): Promise<void> {
+  if (window.speechSynthesis.getVoices().length > 0) return Promise.resolve();
+  return new Promise((resolve) => {
+    const done = () => {
+      window.speechSynthesis.removeEventListener('voiceschanged', done);
+      resolve();
+    };
+    window.speechSynthesis.addEventListener('voiceschanged', done);
+    setTimeout(done, 1500);
+  });
+}
+
+/** Hook: lijst met Nederlandse stemmen die bijwerkt zodra de browser ze geladen heeft. */
+export function useDutchVoices(): SpeechSynthesisVoice[] {
+  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>(() => dutchVoices());
+  useEffect(() => {
+    if (!canSpeak()) return;
+    const update = () => setVoices(dutchVoices());
+    update();
+    window.speechSynthesis.addEventListener('voiceschanged', update);
+    return () => window.speechSynthesis.removeEventListener('voiceschanged', update);
+  }, []);
+  return voices;
+}
+
+const NUMBERS = ['nul', 'één', 'twee', 'drie', 'vier', 'vijf', 'zes', 'zeven', 'acht', 'negen', 'tien', 'elf', 'twaalf', 'dertien', 'veertien', 'vijftien', 'zestien', 'zeventien', 'achttien', 'negentien', 'twintig', 'eenentwintig', 'tweeëntwintig', 'drieëntwintig'];
+
+/** Kloktijd zoals een mens hem zegt: '08.00' → 'acht uur', '10.30' → 'half elf'. */
+function sayTime(h: number, m: number): string {
+  if (m === 0) return `${NUMBERS[h] ?? h} uur`;
+  if (m === 30) return `half ${NUMBERS[(h + 1) % 24] ?? h + 1}`;
+  if (m === 15) return `kwart over ${NUMBERS[h] ?? h}`;
+  if (m === 45) return `kwart voor ${NUMBERS[(h + 1) % 24] ?? h + 1}`;
+  return `${h} uur ${m}`;
+}
+
+/**
+ * Maakt tekst geschikt om voor te lezen: tijden, tijdvakken, telefoonnummers, kenmerken en
+ * afkortingen worden uitgeschreven zoals een medewerker ze zou zeggen.
+ */
+export function toSpeech(text: string): string {
+  return (
+    text
+      // 'tussen 08.00 en 12.00 uur' → 'tussen acht en twaalf uur'
+      .replace(/(\d{1,2})[.:](\d{2}) en (\d{1,2})[.:](\d{2}) uur/g, (_, h1, m1, h2, m2) => {
+        const a = sayTime(+h1, +m1);
+        const b = sayTime(+h2, +m2);
+        return `${+m1 === 0 && +m2 === 0 ? a.replace(' uur', '') : a} en ${b}`;
+      })
+      .replace(/\b(\d{1,2})[.:](\d{2}) uur/g, (_, h, m) => sayTime(+h, +m))
+      // Telefoonnummers in groepjes, met kleine pauzes
+      .replace(/\b0800 ?(\d{3}) ?(\d{2}) ?(\d{2})\b/g, (_, a, b, c) => `nul achthonderd, ${a.split('').join(' ')}, ${b.split('').join(' ')}, ${c.split('').join(' ')}`)
+      .replace(/\b112\b/g, 'één één twee')
+      // Kenmerken als AV-2026-1001 en serienummers letter voor letter overslaan
+      .replace(/\b([A-Z]{2,4})-(\d{4})-(\d{4})\b/g, 'nummer $1 $2 $3')
+      .replace(/\bDEMO-[A-Z]+-\d+\b/g, '')
+      .replace(/(\d) × /g, '$1 keer ')
+      .replace(/\bt\/m\b/g, 'tot en met')
+      .replace(/\bbijv\.\s/g, 'bijvoorbeeld ')
+      .replace(/\bnr\.\s/g, 'nummer ')
+      .replace(/\s*\(([^)]*)\)/g, ', $1,')
+      .replace(/\s+,/g, ',')
+      .replace(/\s{2,}/g, ' ')
+      .trim()
+  );
+}
+
+/** Splitst in zinnen; elke zin wordt apart uitgesproken, zodat er natuurlijke pauzes vallen. */
+function sentences(text: string): string[] {
+  return (text.match(/[^.!?:]+[.!?:]*/g) ?? [text]).map((s) => s.trim()).filter(Boolean);
+}
+
+let session = 0;
+
+/** Leest tekst voor met de natuurlijkste Nederlandse stem van het apparaat, in normaal tempo. */
+export async function speak(text: string, onEnd?: () => void) {
   if (!canSpeak()) return;
+  const id = ++session;
   window.speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = 'nl-NL';
-  u.rate = 0.92;
-  const voice = dutchVoice();
-  if (voice) u.voice = voice;
-  u.onend = () => onEnd?.();
-  u.onerror = () => onEnd?.();
-  window.speechSynthesis.speak(u);
+  await voicesReady();
+  if (id !== session) return;
+  const voice = pickVoice();
+  // Neurale stemmen klinken op normaal tempo het natuurlijkst; de eenvoudige systeemstem iets rustiger.
+  const natural = voice ? voiceScore(voice) >= 50 : false;
+  const parts = sentences(toSpeech(text));
+  parts.forEach((part, i) => {
+    const u = new SpeechSynthesisUtterance(part);
+    u.lang = voice?.lang ?? 'nl-NL';
+    if (voice) u.voice = voice;
+    u.rate = natural ? 1 : 0.95;
+    u.pitch = 1;
+    if (i === parts.length - 1) {
+      u.onend = () => id === session && onEnd?.();
+      u.onerror = () => id === session && onEnd?.();
+    }
+    window.speechSynthesis.speak(u);
+  });
 }
 
 export function stopSpeaking() {
+  session++;
   if (canSpeak()) window.speechSynthesis.cancel();
 }
