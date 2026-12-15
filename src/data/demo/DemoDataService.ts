@@ -10,6 +10,7 @@ import {
   type NewDeathReport,
   type MeterReading,
   type NewMeterReading,
+  type NewContactQuestion,
 } from '../types';
 import { accessoryCatalog, createDemoState, DEMO_STATE_VERSION, type DemoScenario, type DemoState } from './seed';
 
@@ -237,7 +238,7 @@ export class DemoDataService implements DataService {
     listQuestions: () =>
       this.run(() => [...this.state.questions].sort((a, b) => b.createdAt.localeCompare(a.createdAt))),
 
-    submitQuestion: (input: { subject: ContactQuestion['subject']; message: string; photo?: string | null }) =>
+    submitQuestion: (input: NewContactQuestion) =>
       this.run(() => {
         const q: ContactQuestion = {
           id: crypto.randomUUID(),
@@ -247,6 +248,8 @@ export class DemoDataService implements DataService {
           createdAt: new Date().toISOString(),
           status: 'ontvangen',
           photo: input.photo ?? null,
+          urgency: input.urgency ?? 'normaal',
+          subjectSuggested: input.subjectSuggested ?? false,
         };
         this.state.questions.push(q);
         this.save();

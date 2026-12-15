@@ -305,6 +305,15 @@ export const accessoryCatalog: Accessory[] = [
     image: { src: 'img/webshop/neusbril.jpg', alt: 'Intersurgical neusbril voor volwassenen', fallbackSrc: 'img/apparatuur/neusbril.svg' },
   },
   {
+    id: 'acc-bevochtiger',
+    name: 'Bevochtiger',
+    description: 'Waterpotje tussen de concentrator en de slang. Maakt de zuurstof vochtiger, zodat uw neus en keel minder uitdrogen. Vul het met steriel water.',
+    deviceIds: [DEVICE_CONCENTRATOR],
+    maxQuantity: 2,
+    unit: 'stuk',
+    image: { src: 'img/webshop/bevochtiger.jpg', alt: 'Bevochtiger met doorzichtig waterpotje' },
+  },
+  {
     id: 'acc-slang',
     name: 'Zuurstofslang 12 meter',
     description: 'Doorzichtige verlengslang tussen apparaat en neusbril, zodat u vrij door uw huis kunt lopen.',

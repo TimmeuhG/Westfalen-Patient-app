@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 /** Controleert dat de app op elk schermformaat bruikbaar is (geen horizontaal scrollen, navigatie zichtbaar). */
-const routes = ['/', '/#/afspraken', '/#/apparatuur', '/#/accessoires', '/#/contact', '/#/profiel'];
+const routes = ['/', '/#/afspraken', '/#/apparatuur', '/#/accessoires', '/#/contact', '/#/assistent', '/#/profiel'];
 
 for (const route of routes) {
   test(`layout ${route}`, async ({ page }) => {

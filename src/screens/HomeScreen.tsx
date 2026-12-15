@@ -40,6 +40,17 @@ export function HomeScreen() {
         <p className="intro">Wat kunnen wij vandaag voor u doen?</p>
       </div>
 
+      <Link to="/assistent" className="assistant-banner">
+        <span className="assistant-banner-icon" aria-hidden="true">
+          <Icon name="mic" size={30} />
+        </span>
+        <span className="assistant-banner-text">
+          <span className="assistant-banner-title">Vraag het Westfalen</span>
+          <span className="assistant-banner-hint">Stel uw vraag in gewone taal, typen of praten</span>
+        </span>
+        <Icon name="arrow-right" size={24} />
+      </Link>
+
       <nav aria-label="Snel naar" className="tile-grid">
         <Link to="/tellerstand" className="tile tile-main">
           <span className="tile-icon" aria-hidden="true">
