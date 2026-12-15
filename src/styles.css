@@ -3219,3 +3219,27 @@ h2 {
 .chat-bubble .stack-sm {
   min-width: 0;
 }
+.voice-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px 12px;
+}
+.voice-picker .field {
+  flex: 1 1 220px;
+}
+.voice-picker select {
+  min-height: 52px;
+  width: 100%;
+  font: inherit;
+  padding: 8px 12px;
+  border: 2px solid var(--grey-300);
+  border-radius: 12px;
+  background: var(--white);
+  color: var(--ink);
+}
+.voice-tip {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.9rem;
+}
