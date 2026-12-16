@@ -3,6 +3,7 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { Layout } from './components/Layout';
 import { RequireLogin } from './components/Session';
 import { LoginScreen } from './screens/LoginScreen';
+import { PitchLanding, PitchOverlay } from './pitch/PitchTour';
 import { DataProvider } from './data/DataContext';
 import { AssistantScreen } from './screens/AssistantScreen';
 import { AccessoriesScreen } from './screens/AccessoriesScreen';
@@ -22,6 +23,7 @@ export function App() {
         <HashRouter>
           <Routes>
             <Route path="inloggen" element={<LoginScreen />} />
+            <Route path="pitch" element={<PitchLanding />} />
             <Route
               element={
                 <RequireLogin>
@@ -43,6 +45,7 @@ export function App() {
               <Route path="*" element={<Navigate to="/" replace />} />
             </Route>
           </Routes>
+          <PitchOverlay />
         </HashRouter>
       </DataProvider>
     </ErrorBoundary>

@@ -3243,3 +3243,167 @@ h2 {
   margin: 0;
   font-size: 0.9rem;
 }
+
+/* ---------- Pitch-demo (#/pitch): de app klikt zichzelf door met een verteller ---------- */
+.pitch-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  pointer-events: none;
+}
+.pitch-highlight {
+  position: fixed;
+  border: 4px solid var(--brand);
+  border-radius: 12px;
+  box-shadow: 0 0 0 9999px rgb(17 20 24 / 18%);
+  animation: pitch-fade 0.3s ease-out;
+}
+@keyframes pitch-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.pitch-cursor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  margin: -3px 0 0 -5px;
+  transition: transform 0.7s cubic-bezier(0.45, 0, 0.2, 1);
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 35%));
+}
+.pitch-cursor svg {
+  position: relative;
+  z-index: 1;
+}
+.pitch-ripple {
+  position: absolute;
+  left: -14px;
+  top: -14px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgb(218 0 37 / 45%);
+  transform: scale(0);
+  opacity: 0;
+}
+.pitch-cursor.is-clicking .pitch-ripple {
+  animation: pitch-ripple 0.5s ease-out;
+}
+@keyframes pitch-ripple {
+  from { transform: scale(0.2); opacity: 1; }
+  to { transform: scale(1.8); opacity: 0; }
+}
+.pitch-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  width: min(760px, calc(100vw - 24px));
+  padding: 14px 18px 12px;
+  background: rgb(17 20 24 / 92%);
+  color: #fff;
+  border-radius: 14px;
+  box-shadow: 0 8px 30px rgb(0 0 0 / 30%);
+  pointer-events: auto;
+}
+.pitch-chapters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0 0 6px;
+  padding: 0;
+  list-style: none;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: rgb(255 255 255 / 50%);
+}
+.pitch-chapters .is-done { color: rgb(255 255 255 / 75%); }
+.pitch-chapters .is-current { color: #fff; font-weight: 700; border-bottom: 2px solid var(--brand); }
+.pitch-caption {
+  margin: 0;
+  min-height: 2.8em;
+  font-size: 1.1rem;
+  line-height: 1.4;
+  color: #fff;
+}
+.pitch-controls {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}
+.pitch-controls button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid rgb(255 255 255 / 35%);
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.pitch-controls button:hover { background: rgb(255 255 255 / 12%); }
+.pitch-end {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(520px, calc(100vw - 32px));
+  padding: 32px;
+  background: #fff;
+  border-top: 6px solid var(--brand);
+  box-shadow: 0 0 0 9999px rgb(17 20 24 / 55%), 0 12px 40px rgb(0 0 0 / 30%);
+  text-align: center;
+  pointer-events: auto;
+}
+.pitch-end h2 { margin: 4px 0 8px; font-size: 2rem; }
+.pitch-end-kicker { margin: 0; color: var(--brand); font-weight: 700; }
+.pitch-end-url { font-size: clamp(0.85rem, 3.4vw, 1.1rem); font-weight: 700; margin: 0 0 20px; white-space: nowrap; }
+.pitch-end .button-row { justify-content: center; }
+.pitch-landing {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--surface);
+}
+.pitch-landing-box {
+  width: min(520px, 100%);
+  padding: 32px;
+  background: #fff;
+  border-top: 6px solid var(--brand);
+  box-shadow: var(--shadow);
+  display: grid;
+  gap: 14px;
+}
+.pitch-landing-box h1 { margin: 0; }
+.pitch-landing-intro { margin: 0; }
+.pitch-landing-list { margin: 0; padding-left: 1.2em; color: var(--slate); }
+/* Groot scherm: ondertitels rechtsonder, naast het telefoonframe */
+@media (min-width: 1100px) {
+  .pitch-bar {
+    left: auto;
+    right: 24px;
+    bottom: 24px;
+    transform: none;
+    width: 440px;
+  }
+}
+/* Telefoon: compact bovenin, zodat de knoppen en de tabbalk zichtbaar blijven */
+@media (max-width: 699px) {
+  .pitch-bar {
+    top: 8px;
+    bottom: auto;
+    padding: 10px 12px 8px;
+  }
+  .pitch-chapters li:not(.is-current) { display: none; }
+  .pitch-caption { font-size: 0.95rem; min-height: 0; }
+  .pitch-controls { margin-top: 4px; }
+  .pitch-controls button { min-height: 34px; padding: 0 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pitch-cursor { transition: none; }
+}
