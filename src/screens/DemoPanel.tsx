@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Icon } from '../components/Icon';
 import { useData } from '../data/DataContext';
 
 /** Hulpmiddelen voor demonstraties. Alleen zichtbaar bij de demo-datalaag. */
@@ -22,6 +24,10 @@ export function DemoPanel() {
           Deze knoppen bestaan alleen in de demo-omgeving. Hiermee laat u zien hoe de app reageert op verwerking door
           Westfalen, op lege gegevens en op storingen.
         </p>
+        <Link to="/pitch" className="btn btn-primary">
+          <Icon name="speaker" />
+          Pitch-demo afspelen
+        </Link>
         <button
           type="button"
           className="btn btn-secondary"

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { Icon } from '../components/Icon';
 import { demoSession } from '../components/Session';
 import { GameStage, useViewMode, ViewSwitch } from '../components/Layout';
@@ -54,7 +54,9 @@ export function LoginScreen() {
               <Icon name="arrow-right" />
             </button>
 
-            <p className="login-foot">Demo met fictieve gegevens</p>
+            <p className="login-foot">
+              Demo met fictieve gegevens · <Link to="/pitch">Pitch-demo afspelen</Link>
+            </p>
           </div>
         </main>
 

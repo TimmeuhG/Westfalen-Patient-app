@@ -134,14 +134,14 @@ export function setPreferredVoiceName(name: string | null) {
   else localStorage.removeItem(VOICE_PREF_KEY);
 }
 
-function pickVoice(): SpeechSynthesisVoice | undefined {
+export function pickVoice(): SpeechSynthesisVoice | undefined {
   const voices = dutchVoices();
   const pref = preferredVoiceName();
   return voices.find((v) => v.name === pref) ?? voices[0];
 }
 
 /** Stemmen laden in sommige browsers pas na een moment; wacht daar maximaal 1,5 seconde op. */
-function voicesReady(): Promise<void> {
+export function voicesReady(): Promise<void> {
   if (window.speechSynthesis.getVoices().length > 0) return Promise.resolve();
   return new Promise((resolve) => {
     const done = () => {
@@ -216,13 +216,13 @@ function sentences(text: string): string[] {
 let session = 0;
 
 /** Leest tekst voor met de natuurlijkste Nederlandse stem van het apparaat, in normaal tempo. */
-export async function speak(text: string, onEnd?: () => void) {
+export async function speak(text: string, onEnd?: () => void, opts: { voice?: () => SpeechSynthesisVoice | undefined } = {}) {
   if (!canSpeak()) return;
   const id = ++session;
   window.speechSynthesis.cancel();
   await voicesReady();
   if (id !== session) return;
-  const voice = pickVoice();
+  const voice = opts.voice ? opts.voice() : pickVoice();
   // Neurale stemmen klinken op normaal tempo het natuurlijkst; de eenvoudige systeemstem iets rustiger.
   const natural = voice ? voiceScore(voice) >= 50 : false;
   const parts = sentences(toSpeech(text));

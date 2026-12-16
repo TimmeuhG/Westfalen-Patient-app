@@ -28,6 +28,10 @@ npm run build
 npm run preview
 ```
 
+### Pitch-demo (automatisch, met voice-over)
+
+Open `#/pitch` (live: https://timmeuhg.github.io/Westfalen-Patient-app/#/pitch) of kies *Pitch-demo afspelen* op de inlogpagina of onder Profiel > Demo-instellingen. Na *Start* klikt de app zichzelf in ongeveer twee minuten door inloggen, startscherm, tellerstand, accessoires, de AI-assistent en het contactformulier. Een verteller legt uit wat er gebeurt (ondertitels in beeld); de assistent spreekt met een eigen stem. Spatiebalk = pauze, Esc = stoppen. Gebruik Microsoft Edge voor de natuurlijkste stemmen. Teksten en stappen staan in `src/pitch/pitchScript.ts`.
+
 ### Demo-instellingen
 
 Onder **Profiel → Demo-instellingen** staan knoppen om tijdens een demonstratie te laten zien:
