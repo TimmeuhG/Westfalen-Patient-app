@@ -46,8 +46,10 @@ export async function runPitch(d: Director) {
   await d.say(
     'Stel je voor: je bent achtenzeventig, je krijgt thuis zuurstof, en je wilt weten wanneer de volgende levering komt. Nu betekent dat: een nummer opzoeken, bellen, en in de wacht staan.',
   );
-  await d.point('.login-button');
-  await d.say('Daarom hebben we de Westfalen Patiëntenapp gebouwd. Ik log in als onze fictieve demopatiënt.');
+  await d.say(
+    'Daarom hebben we de Westfalen Patiëntenapp gebouwd. Ik log in als onze fictieve demopatiënt.',
+    () => d.point('.login-button'),
+  );
   await d.click('.login-button');
   await d.sleep(1500);
   if (document.querySelector('.intro-skip')) await d.click('.intro-skip');
@@ -56,39 +58,46 @@ export async function runPitch(d: Director) {
   /* 2. Startscherm */
   d.chapter(1);
   await d.sleep(400);
-  await d.point(() => document.querySelector('#visit-heading')?.parentElement);
   await d.say(
     'Op het startscherm ziet de patiënt meteen wanneer de monteur komt: de datum, het tijdvak en de status. Geen telefoontje nodig.',
+    () => d.point(() => document.querySelector('#visit-heading')?.parentElement),
   );
-  await d.point(() => document.querySelector('#delivery-heading')?.parentElement);
-  await d.say('Daaronder staat de eerstvolgende zuurstoflevering.');
-  await d.point('.tile-grid');
+  await d.say(
+    'Daaronder staat de eerstvolgende zuurstoflevering.',
+    () => d.point(() => document.querySelector('#delivery-heading')?.parentElement),
+  );
   await d.say(
     'Bovenaan staan vier grote knoppen, met eenvoudig Nederlands en een duidelijk label bij elk pictogram. Gemaakt voor ouderen die weinig ervaring hebben met apps.',
+    () => d.point('.tile-grid'),
   );
 
   /* 3. Zelf regelen */
   d.chapter(2);
-  await d.say('Ik geef een tellerstand door. Die heeft de patiënt nodig voor de vergoeding van de stroomkosten.');
-  await d.click(byText('.tile', 'Tellerstand'));
-  await d.click('.choice-list .action-tile');
-  await d.point('.last-reading', { highlight: true });
-  await d.say('De app laat de vorige stand zien, zodat je weet wat je kunt verwachten.');
-  await d.type('#hours', '12650');
+  await d.say('Ik geef een tellerstand door. Die heeft de patiënt nodig voor de vergoeding van de stroomkosten.', async () => {
+    await d.click(byText('.tile', 'Tellerstand'));
+    await d.click('.choice-list .action-tile');
+  });
+  await d.say(
+    'De app laat de vorige stand zien, zodat je weet wat je kunt verwachten.',
+    () => d.point('.last-reading', { highlight: true }),
+  );
   await d.say(
     'Ik vul de uren in. Is de nieuwe stand lager dan de vorige, dan vraagt de app om het te controleren. Na het versturen krijgt de patiënt direct een ontvangstbevestiging.',
+    () => d.type('#hours', '12650', { caption: false }),
   );
   await d.go('/accessoires');
-  await d.point('.accessory-list');
   await d.say(
     'Bij accessoires ziet de patiënt alleen wat bij zijn eigen apparaat past, met foto en korte uitleg. Hij kiest een aantal, controleert het adres en krijgt een aanvraagnummer.',
+    () => d.point('.accessory-list'),
   );
 
   /* 4. AI-assistent */
   d.chapter(3);
   await d.go('/');
-  await d.point('.assistant-banner');
-  await d.say('En nu het AI-deel: de digitale assistent. Je stelt gewoon een vraag, getypt of ingesproken.');
+  await d.say(
+    'En nu het AI-deel: de digitale assistent. Je stelt gewoon een vraag, getypt of ingesproken.',
+    () => d.point('.assistant-banner'),
+  );
   await d.click('.assistant-banner');
   await d.find('#assistantInput');
 
@@ -102,32 +111,39 @@ export async function runPitch(d: Director) {
   if (voiceToggle?.checked) voiceToggle.click();
 
   await ask(d, 'Mijn neus is droog');
-  await d.point(() => last('.chat .chat-product')() ?? last('.chat .chat-assistent')());
   await d.say(
     'Zegt de patiënt: mijn neus is droog, dan herkent de assistent het probleem en stelt hij de bevochtiger voor die bij zijn apparaat past. Eén klik, en hij kan hem aanvragen.',
+    () => d.point(() => last('.chat .chat-product')() ?? last('.chat .chat-assistent')()),
   );
 
   await ask(d, 'Ik krijg geen lucht');
   await d.point(last('.chat .chat-acuut'));
   await d.waitForAppSpeech();
-  await d.point(last('.chat a[href="tel:112"]'));
   await d.say(
     'En bij een noodsituatie verschijnt meteen een knop om 112 te bellen. Veiligheid gaat altijd voor. De assistent geeft geen medisch advies.',
+    () => d.point(last('.chat a[href="tel:112"]')),
   );
 
   /* 5. Slim contact */
   d.chapter(4);
   await d.go('/contact');
-  await d.point('.call-card');
-  await d.say('Bij contact staat een grote belknop. Voor vragen die kunnen wachten is er een formulier.');
-  await d.type('#message', 'Mijn apparaat piept steeds en geeft een alarm.');
-  await d.point('.radio-group');
-  await d.say('Terwijl de patiënt typt, kiest de app zelf het juiste onderwerp.');
-  await d.point(() => document.querySelector('#message')?.closest('form')?.querySelector('.notice'));
-  await d.say('En omdat dit niet kan wachten, krijgt de vraag voorrang en wijst de app op het telefoonnummer.');
+  await d.say(
+    'Bij contact staat een grote belknop. Voor vragen die kunnen wachten is er een formulier.',
+    () => d.point('.call-card'),
+  );
+  await d.say('Terwijl de patiënt typt, kiest de app zelf het juiste onderwerp.', async () => {
+    await d.type('#message', 'Mijn apparaat piept steeds en geeft een alarm.', { caption: false });
+    await d.point('.radio-group');
+  });
+  await d.say(
+    'En omdat dit niet kan wachten, krijgt de vraag voorrang en wijst de app op het telefoonnummer.',
+    () => d.point(() => document.querySelector('#message')?.closest('form')?.querySelector('.notice')),
+  );
   await d.click(() => document.querySelector('#message')?.closest('form')?.querySelector('button[type="submit"]'));
-  await d.point('.notice-success');
-  await d.say('Na het versturen krijgt de patiënt een ontvangstnummer. De vraag staat bij de klantenservice bovenaan.');
+  await d.say(
+    'Na het versturen krijgt de patiënt een ontvangstnummer. De vraag staat bij de klantenservice bovenaan.',
+    () => d.point('.notice-success'),
+  );
 
   /* 6. Resultaat */
   d.chapter(5);

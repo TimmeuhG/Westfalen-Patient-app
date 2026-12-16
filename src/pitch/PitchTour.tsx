@@ -1,6 +1,6 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { canSpeak, stopSpeaking } from '../assistant/speech';
+import { canSpeak, setSpeechRateBoost, stopSpeaking } from '../assistant/speech';
 import { Icon } from '../components/Icon';
 import { Cancelled, CHAPTERS, Director, pitchStore } from './director';
 import { runPitch, snapshotSettings } from './pitchScript';
@@ -16,6 +16,8 @@ export function startPitch(navigate: (path: string) => void) {
   const restore = snapshotSettings();
   pitchStore.reset();
   pitchStore.set({ running: true });
+  // Verteller en assistent praten tijdens de pitch iets vlotter dan normaal
+  setSpeechRateBoost(1.15);
   runPitch(d)
     .then(() => pitchStore.set({ finished: true, caption: '', highlight: null }))
     .catch((e) => {
@@ -24,6 +26,7 @@ export function startPitch(navigate: (path: string) => void) {
       pitchStore.set({ finished: true, caption: '', highlight: null });
     })
     .finally(() => {
+      setSpeechRateBoost(1);
       restore();
       if (current === d) current = null;
     });
@@ -32,6 +35,7 @@ export function startPitch(navigate: (path: string) => void) {
 export function stopPitch() {
   current?.cancel();
   current = null;
+  setSpeechRateBoost(1);
   if (canSpeak()) window.speechSynthesis.resume();
   stopSpeaking();
   pitchStore.reset();
