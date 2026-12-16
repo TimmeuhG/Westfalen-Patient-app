@@ -215,6 +215,12 @@ function sentences(text: string): string[] {
 
 let session = 0;
 
+/** Tempofactor bovenop het normale tempo. De pitch-demo zet dit iets hoger, zodat de pitch vlotter loopt. */
+let rateBoost = 1;
+export function setSpeechRateBoost(factor: number) {
+  rateBoost = factor;
+}
+
 /** Leest tekst voor met de natuurlijkste Nederlandse stem van het apparaat, in normaal tempo. */
 export async function speak(text: string, onEnd?: () => void, opts: { voice?: () => SpeechSynthesisVoice | undefined } = {}) {
   if (!canSpeak()) return;
@@ -230,7 +236,7 @@ export async function speak(text: string, onEnd?: () => void, opts: { voice?: ()
     const u = new SpeechSynthesisUtterance(part);
     u.lang = voice?.lang ?? 'nl-NL';
     if (voice) u.voice = voice;
-    u.rate = natural ? 1 : 0.95;
+    u.rate = (natural ? 1 : 0.95) * rateBoost;
     u.pitch = 1;
     if (i === parts.length - 1) {
       u.onend = () => id === session && onEnd?.();

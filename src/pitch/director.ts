@@ -105,12 +105,20 @@ export class Director {
     pitchStore.set({ chapter: i });
   }
 
-  /** Verteller spreekt de tekst uit; de ondertitel staat in beeld. Wacht tot de zin klaar is. */
-  async say(text: string) {
+  /**
+   * Verteller spreekt de tekst uit; de ondertitel staat in beeld. Acties in `during` (wijzen, klikken)
+   * lopen tegelijk met de stem, zodat het scherm meebeweegt met wat er gezegd wordt.
+   */
+  async say(text: string, during?: () => Promise<unknown>) {
+    if (!during) return this.speakLine(text);
+    await Promise.all([this.speakLine(text), this.sleep(150).then(during)]);
+  }
+
+  private async speakLine(text: string) {
     await this.untilResumed();
     pitchStore.set({ caption: text });
     // Zonder spraak (of als de spraak blijft hangen) lopen we op leestempo door.
-    const readTime = Math.max(2500, words(text) * 380);
+    const readTime = Math.max(2500, words(text) * 340);
     if (!canSpeak()) {
       await this.sleep(readTime);
       return;
@@ -126,7 +134,7 @@ export class Director {
       // Als de browser niets uitspreekt (geen stem, geblokkeerd), na de leestijd verder
       if (!window.speechSynthesis.speaking && !window.speechSynthesis.pending && Date.now() - started > readTime) break;
     }
-    await this.sleep(250);
+    await this.sleep(150);
   }
 
   /** Wacht tot de app (de assistent) klaar is met voorlezen. */
@@ -169,13 +177,13 @@ export class Director {
     const el = await this.find(target);
     pitchStore.set({ highlight: null });
     el.scrollIntoView({ block: 'center', behavior: 'smooth' });
-    await this.sleep(700);
+    await this.sleep(450);
     const r = el.getBoundingClientRect();
     pitchStore.set({
       cursor: { x: r.left + Math.min(r.width / 2, 120), y: r.top + r.height / 2, visible: true, clicking: false },
       highlight: highlight ? el : null,
     });
-    await this.sleep(750);
+    await this.sleep(550);
     return el;
   }
 
@@ -190,8 +198,8 @@ export class Director {
   }
 
   /** Typt letter voor letter in een (React-)invoerveld. */
-  async type(target: Target, text: string) {
-    pitchStore.set({ caption: `Typt: “${text}”` });
+  async type(target: Target, text: string, { caption = true } = {}) {
+    if (caption) pitchStore.set({ caption: `Typt: “${text}”` });
     const el = (await this.point(target)) as HTMLInputElement | HTMLTextAreaElement;
     el.focus({ preventScroll: true });
     const proto = el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;

@@ -3267,7 +3267,7 @@ h2 {
   left: 0;
   top: 0;
   margin: -3px 0 0 -5px;
-  transition: transform 0.7s cubic-bezier(0.45, 0, 0.2, 1);
+  transition: transform 0.5s cubic-bezier(0.45, 0, 0.2, 1);
   filter: drop-shadow(0 2px 3px rgb(0 0 0 / 35%));
 }
 .pitch-cursor svg {
